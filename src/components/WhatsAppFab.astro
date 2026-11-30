@@ -72,13 +72,14 @@ const hint = lang === 'es' ? '¿Preguntas? Escríbenos' : 'Questions? Message us
 <script>
   const fab = document.querySelector<HTMLElement>('[data-fab]');
   const hint = document.querySelector<HTMLElement>('[data-fab-hint]');
-  const ctas = document.querySelectorAll<HTMLElement>('[data-hero-cta], [data-visit-cta]');
+  const ctas = document.querySelectorAll<HTMLElement>('[data-hero-cta], [data-visit-cta], [data-aw-cta]');
   if (fab && ctas.length && 'IntersectionObserver' in window) {
     const visible = new Set<Element>();
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
       fab.classList.toggle('hide', visible.size > 0);
-    });
+      // hide a little before a reserve button reaches the bottom corner, so they never overlap
+    }, { rootMargin: '0px 0px 80px 0px' });
     fab.classList.add('hide');
     ctas.forEach((c) => io.observe(c));
   }
