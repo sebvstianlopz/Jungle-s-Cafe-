@@ -20,9 +20,12 @@ const { id, lang, img, alt, name, desc, price } = Astro.props;
 ---
 <dialog class="sheet" id={`sheet-${id}`} aria-label={name}>
   <div class="sheet-inner">
+    <span class="grab" aria-hidden="true" data-sheet-drag></span>
     <button class="sheet-close" type="button" data-close-sheet aria-label={ui.close[lang]}><Icon name="close" size={18} /></button>
-    <div class="frame">
-      <Image src={img} alt={alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 600px, 100vw" loading="lazy" decoding="async" quality={78} class="sheet-img" />
+    <div class="frame" data-sheet-drag>
+      <div class="frame-in">
+        <Image src={img} alt={alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 600px, 100vw" loading="lazy" decoding="async" quality={78} class="sheet-img" />
+      </div>
     </div>
     <div class="sheet-body">
       <h3 class="name">{name}</h3>
@@ -51,7 +54,16 @@ const { id, lang, img, alt, name, desc, price } = Astro.props;
   }
   .sheet-close { position: absolute; z-index: 2; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; border: var(--line) solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
   .frame { padding: 14px 14px 0; }
+  .frame-in { border-radius: 18px; overflow: hidden; }
   .sheet :global(.sheet-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+  .grab { position: absolute; z-index: 2; top: 5px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 5px; background: var(--ink); opacity: 0.35; }
+  [data-sheet-drag] { touch-action: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* slow Ken Burns drift on the open photo */
+    .sheet[open] :global(.sheet-img) { animation: kenburns 16s var(--ease-out) 0.6s both; }
+    @keyframes kenburns { from { transform: none; } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+  }
+  @media (min-width: 768px) { .grab { display: none; } [data-sheet-drag] { touch-action: auto; } }
   .sheet-body { padding: 18px 22px calc(24px + env(safe-area-inset-bottom)); }
   .name { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.7rem; line-height: 1.05; letter-spacing: -0.02em; }
   .leader-row { margin-top: 8px; }
@@ -73,3 +85,58 @@ const { id, lang, img, alt, name, desc, price } = Astro.props;
     @keyframes sheet-pop { from { transform: translateY(20px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
   }
 </style>
+
+<script>
+  // Phones: drag the photo (or the handle) down to close the sheet.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((dlg) => {
+    const inner = dlg.querySelector<HTMLElement>('.sheet-inner');
+    if (!inner) return;
+    let startY = 0;
+    let startT = 0;
+    let dy = 0;
+    let dragging = false;
+    const set = (y: number) => (inner.style.transform = y ? `translateY(${y}px)` : '');
+    dlg.querySelectorAll<HTMLElement>('[data-sheet-drag]').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' || inner.scrollTop > 0) return;
+        dragging = true;
+        startY = e.clientY;
+        startT = performance.now();
+        dy = 0;
+        try {
+          h.setPointerCapture(e.pointerId);
+        } catch {
+          /* capture is a nicety; dragging still works without it */
+        }
+      });
+      h.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.clientY - startY);
+        set(dy * (dy > 0 ? 1 : 0.3));
+      });
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        const speed = dy / Math.max(1, performance.now() - startT);
+        if (dy > 110 || speed > 0.6) {
+          const finish = () => {
+            set(0);
+            dlg.close();
+          };
+          if (reduce || typeof inner.animate !== 'function') return finish();
+          inner
+            .animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'cubic-bezier(0.4, 0, 1, 1)' })
+            .finished.then(finish);
+        } else if (dy > 0) {
+          if (!reduce && typeof inner.animate === 'function') {
+            inner.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+          }
+          set(0);
+        }
+      };
+      h.addEventListener('pointerup', end);
+      h.addEventListener('pointercancel', end);
+    });
+  });
+</script>

@@ -126,6 +126,10 @@ const plateB = dishImage('huevos-turcos')!;
 
   /* ---------- Motion (skipped entirely under reduced motion) ---------- */
   @media (prefers-reduced-motion: no-preference) {
+    /* ES <-> EN: the headline morphs in place, plates and logo stay put */
+    .title { view-transition-name: hero-title; }
+    .plates { view-transition-name: hero-plates; }
+    .logo { view-transition-name: brand; }
     .monkey { animation: swing 4.5s var(--ease-out) 2s infinite alternate; }
     /* one nudge on the WhatsApp icon after the opening sequence */
     .ctas .btn-ico { animation: wiggle 0.8s var(--ease-out) 3.2s 1 both; }
@@ -162,3 +166,17 @@ const plateB = dishImage('huevos-turcos')!;
     .sub { font-size: 1.1rem; }
   }
 </style>
+
+<script>
+  // Switching language should feel like flipping a two-sided menu: remember the switch so
+  // the next page skips its opening sequence and lets the headline morph instead.
+  document.querySelectorAll<HTMLAnchorElement>('.lang a').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('jc-skip-intro', '1');
+      } catch {
+        /* storage unavailable: the intro simply plays again */
+      }
+    }),
+  );
+</script>

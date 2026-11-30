@@ -113,7 +113,15 @@ const jsonLd = {
     <meta property="og:locale" content={lang === 'es' ? 'es_PR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (sessionStorage.getItem('jc-skip-intro')) {
+          document.documentElement.classList.add('skip-intro');
+          sessionStorage.removeItem('jc-skip-intro');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <a class="skip sr-only" href="#menu">{ui.skip[lang]}</a>
@@ -324,6 +332,13 @@ const jsonLd = {
 </html>
 
 <style is:global>
+  /* Language switch: cross-page view transition (ES <-> EN) */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+  ::view-transition-group(hero-title), ::view-transition-group(hero-plates), ::view-transition-group(brand) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  .skip-intro .hero [data-m] { animation: none !important; }
+
   /* Plate-to-photo morph */
   ::view-transition-group(dish) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
   ::view-transition-old(dish), ::view-transition-new(dish) { height: 100%; object-fit: cover; animation-duration: 0.6s; }
