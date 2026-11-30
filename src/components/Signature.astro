@@ -42,29 +42,29 @@ cards.push({
 ---
 <section class="sig" id="platos" aria-labelledby="sig-title">
   <div class="wrap">
-    <header class="sig-head reveal">
-      <h2 id="sig-title" class="display sig-title">{ui.ourDishes[lang]}<span class="dot">.</span></h2>
-      <p class="sig-sub">{ui.ourDishesSub[lang]}</p>
+    <header class="sig-head" data-mg>
+      <h2 id="sig-title" class="display sig-title" data-m="stamp">{ui.ourDishes[lang]}<span class="dot" data-m="drop" style="--d: 520ms">.</span></h2>
+      <p class="sig-sub" data-m="fade" style="--d: 260ms">{ui.ourDishesSub[lang]}</p>
     </header>
 
     <ul class="grid">
       {cards.map((c, i) => (
-        <li class="card reveal" id={`dish-${c.id}`}>
-          <button class="cutout photo" type="button" data-open-sheet={`sheet-${c.id}`} aria-label={`${ui.viewPhoto[lang]}: ${c.name}`}>
+        <li class="card" id={`dish-${c.id}`} data-mg style={`--base: ${(i % 2) * 120}ms`}>
+          <button class="cutout photo" type="button" data-m="roll" style={i % 2 ? '--from-x: 90px; --spin: 60deg' : '--from-x: -90px; --spin: -60deg'} data-open-sheet={`sheet-${c.id}`} aria-label={`${ui.viewPhoto[lang]}: ${c.name}`}>
             <Image src={c.img} alt={c.alt} widths={[240, 360, 520]} sizes="(min-width: 1100px) 240px, (min-width: 768px) 28vw, 42vw" quality={70} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
           </button>
-          {c.fav && <span class="star fav" title={ui.favorite[lang]}><Icon name="star" size={12} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
+          {c.fav && <span class="star fav" data-m="slap" style="--d: 420ms" title={ui.favorite[lang]}><Icon name="star" size={12} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
           <div class="info">
-            <h3 class="name">
+            <h3 class="name" data-m="fade" style="--d: 300ms">
               {c.name}
               {c.veg && <span class="veg-dot" title={ui.veg[lang]}><Icon name="leaf" size={12} /><span class="sr-only">{ui.veg[lang]}</span></span>}
             </h3>
             <div class="leader-row pr">
-              <span class="leader" aria-hidden="true"></span>
-              {c.price ? <span class="price">{c.price.from && <small>{ui.from[lang]} </small>}{money(c.price.price)}</span> : <span class="price muted">8oz · 12oz</span>}
+              <span class="leader" data-m="draw" style="--d: 470ms" aria-hidden="true"></span>
+              {c.price ? <span class="price" data-m="type" style="--d: 640ms; --steps: 6">{c.price.from && <small>{ui.from[lang]} </small>}{money(c.price.price)}</span> : <span class="price muted" data-m="type" style="--d: 640ms; --steps: 11">8oz · 12oz</span>}
             </div>
-            <p class="teaser">{c.teaser}</p>
-            <a class="ask" href={waLink(lang, 'dish', c.name)} target="_blank" rel="noopener" aria-label={`${ui.askDish[lang]}: ${c.name}`}>
+            <p class="teaser" data-m="fade" style="--d: 700ms">{c.teaser}</p>
+            <a class="ask" data-m="fade" style="--d: 760ms" href={waLink(lang, 'dish', c.name)} target="_blank" rel="noopener" aria-label={`${ui.askDish[lang]}: ${c.name}`}>
               <Icon name="whatsapp" size={15} /><span>{lang === 'es' ? 'Pregunta' : 'Ask'}</span>
             </a>
           </div>
@@ -87,8 +87,11 @@ cards.push({
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 18px; }
   .card { position: relative; display: flex; flex-direction: column; }
   .photo { display: block; width: calc(100% - 10px); margin: 5px; aspect-ratio: 1; padding: 0; border: 0; cursor: zoom-in; }
+  .photo { transition: translate 0.5s var(--ease-spring), outline-offset 0.5s var(--ease-spring); }
   .photo :global(img) { transition: transform 1s var(--ease-out); }
-  .photo:hover :global(img) { transform: scale(1.06) rotate(2deg); }
+  .photo:hover, .photo:focus-visible { translate: 0 -5px; outline-offset: 9px; }
+  .photo:hover :global(img) { transform: scale(1.06) rotate(6deg); }
+  .photo:active { translate: 0 -2px; }
   .grid li:nth-child(odd) .photo { rotate: -2deg; }
   .grid li:nth-child(even) .photo { rotate: 3deg; }
   .fav { position: absolute; top: 0; right: 4px; width: 30px; height: 30px; z-index: 1; }

@@ -147,7 +147,7 @@ const jsonLd = {
 
               {sec.kind === 'cards' && (
                 <div class="rows">
-                  {sec.items?.map((item) => <MenuItem item={item} lang={lang} />)}
+                  {sec.items?.map((item, i) => <MenuItem item={item} lang={lang} index={i} />)}
                 </div>
               )}
 
@@ -181,9 +181,16 @@ const jsonLd = {
     <WhatsAppFab lang={lang} />
 
     <script>
-      // Reveal on scroll
-      const els = document.querySelectorAll<HTMLElement>('.reveal');
-      if ('IntersectionObserver' in window) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---------- Scroll entrances ----------
+      // .reveal blocks and [data-mg] motion groups get .in once, when they enter.
+      // A [data-m] element outside any group triggers itself.
+      const targets = new Set<Element>([
+        ...document.querySelectorAll('.reveal, [data-mg]'),
+        ...[...document.querySelectorAll('[data-m]')].filter((el) => !el.closest('[data-mg]')),
+      ]);
+      if ('IntersectionObserver' in window && !reduce) {
         const io = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
@@ -193,50 +200,130 @@ const jsonLd = {
               }
             }
           },
-          { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
         );
-        els.forEach((el) => io.observe(el));
-      } else els.forEach((el) => el.classList.add('in'));
+        targets.forEach((el) => io.observe(el));
+      } else targets.forEach((el) => el.classList.add('in'));
 
-      // Photo sheets
+      // ---------- Photo sheets, with the plate-to-photo morph ----------
+      type VTDoc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      const doc = document as VTDoc;
+      const canMorph = typeof doc.startViewTransition === 'function' && !reduce;
+      let lastOpener: HTMLElement | null = null;
+
+      const ready = (img: HTMLImageElement | null) => {
+        if (!img) return Promise.resolve();
+        img.loading = 'eager';
+        const decoded = img.decode ? img.decode().catch(() => undefined) : Promise.resolve();
+        return Promise.race([decoded, new Promise((r) => setTimeout(r, 450))]);
+      };
+
+      const morph = (from: HTMLElement, to: HTMLElement, change: () => void) => {
+        from.style.setProperty('view-transition-name', 'dish');
+        const t = doc.startViewTransition!(() => {
+          from.style.removeProperty('view-transition-name');
+          to.style.setProperty('view-transition-name', 'dish');
+          change();
+        });
+        t.finished.finally(() => to.style.removeProperty('view-transition-name'));
+      };
+
+      const openSheet = async (opener: HTMLElement, dlg: HTMLDialogElement) => {
+        lastOpener = opener;
+        const photo = dlg.querySelector<HTMLImageElement>('.sheet-img');
+        const push = () => {
+          try {
+            history.pushState({ sheet: dlg.id }, '');
+          } catch {
+            /* history may be unavailable in sandboxed previews */
+          }
+        };
+        if (canMorph && photo) {
+          await ready(photo);
+          dlg.classList.add('vt');
+          morph(opener, photo, () => dlg.showModal());
+        } else {
+          dlg.classList.remove('vt');
+          dlg.showModal();
+        }
+        push();
+      };
+
+      const closeSheet = (dlg: HTMLDialogElement) => {
+        const photo = dlg.querySelector<HTMLImageElement>('.sheet-img');
+        if (canMorph && photo && lastOpener && dlg.classList.contains('vt')) morph(photo, lastOpener, () => dlg.close());
+        else dlg.close();
+      };
+
       document.addEventListener('click', (ev) => {
         const target = ev.target as HTMLElement;
         const opener = target.closest<HTMLElement>('[data-open-sheet]');
         if (opener) {
           const dlg = document.getElementById(opener.dataset.openSheet || '') as HTMLDialogElement | null;
-          if (dlg) {
-            dlg.showModal();
-            try {
-              history.pushState({ sheet: dlg.id }, '');
-            } catch {
-              /* history may be unavailable in sandboxed previews */
-            }
-          }
+          if (dlg) openSheet(opener, dlg);
           return;
         }
-        if (target.closest('[data-close-sheet]')) {
-          target.closest('dialog')?.close();
+        const closer = target.closest('[data-close-sheet]');
+        if (closer) {
+          const dlg = closer.closest('dialog');
+          if (dlg) closeSheet(dlg);
           return;
         }
-        if (target instanceof HTMLDialogElement && target.open) target.close();
+        if (target instanceof HTMLDialogElement && target.open) closeSheet(target);
       });
-      window.addEventListener('popstate', () => {
-        document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
-      });
-      document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) =>
+      document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) => {
+        d.addEventListener('cancel', (e) => {
+          e.preventDefault();
+          closeSheet(d);
+        });
         d.addEventListener('close', () => {
           try {
             if (history.state?.sheet === d.id) history.back();
           } catch {
             /* ignore */
           }
-        }),
-      );
+        });
+      });
+      window.addEventListener('popstate', () => {
+        document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+      });
+
+      // ---------- "Ver opciones": smooth open and close ----------
+      document.querySelectorAll<HTMLDetailsElement>('details.more').forEach((d) => {
+        const summary = d.querySelector('summary');
+        const body = d.querySelector<HTMLElement>('.more-body');
+        if (!summary || !body || reduce || typeof body.animate !== 'function') return;
+        let busy = false;
+        summary.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (busy) return;
+          busy = true;
+          if (!d.open) {
+            d.open = true;
+            const h = body.offsetHeight;
+            body
+              .animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+              .finished.finally(() => (busy = false));
+          } else {
+            const h = body.offsetHeight;
+            body
+              .animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 320, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
+              .finished.finally(() => {
+                d.open = false;
+                busy = false;
+              });
+          }
+        });
+      });
     </script>
   </body>
 </html>
 
 <style is:global>
+  /* Plate-to-photo morph */
+  ::view-transition-group(dish) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  ::view-transition-old(dish), ::view-transition-new(dish) { height: 100%; object-fit: cover; animation-duration: 0.6s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
   .skip:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--paper); border-radius: 999px; z-index: 70; }
 
   .menu-intro { margin-top: 72px; margin-bottom: 14px; }

@@ -14,24 +14,26 @@ const a = site.address;
 const openWords = ui.openDaily[lang].replace(/[¡!]/g, '').split(' ');
 // "Abierto todos los días" -> ["Abierto", "todos los", "días"]
 const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[openWords.length - 1]];
+const sloganWords = site.slogan[lang].split(' ');
 ---
 <section class="visit" id="visitanos" aria-labelledby="visit-title">
   <div class="wrap">
-    <span class="eyebrow reveal">{ui.visitTitle[lang]} · Trujillo Alto</span>
-    <div class="headline reveal">
-      <h2 id="visit-title" class="display open">
+    <span class="eyebrow" data-m="type" style="--steps: 28; --dur: 0.9s">{ui.visitTitle[lang]} · Trujillo Alto</span>
+    <div class="headline" data-mg>
+      <h2 id="visit-title" class="display open" data-m="reg" style="--d: 560ms">
         <span class="sr-only">{ui.openDaily[lang]}</span>
         <span aria-hidden="true">
-          <span class="ln">{lang === 'es' ? '¡' : ''}{openLines[0]}</span>
-          <span class="ln">{openLines[1]}</span>
-          <span class="ln">{openLines[2]}<span class="dot">!</span></span>
+          <span class="ln" data-m="slam">{lang === 'es' ? '¡' : ''}{openLines[0]}</span>
+          <span class="ln" data-m="slam" style="--d: 140ms">{openLines[1]}</span>
+          <span class="ln" data-m="slam" style="--d: 280ms">{openLines[2]}<span class="dot" data-m="drop" style="--d: 640ms">!</span></span>
         </span>
       </h2>
-      <Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 200px, 34vw" class="monkey" loading="lazy" />
+      <span class="monkey-wrap" data-m="swing-in" style="--d: 520ms"><Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 200px, 34vw" class="monkey" loading="lazy" /></span>
     </div>
 
-    <div class="board box reveal">
-      <div class="col">
+    <div class="board-wrap" data-mg>
+    <div class="board box" data-m="wipe">
+      <div class="col" data-m="fade" style="--d: 360ms">
         <p class="col-title"><span>{ui.hours[lang]}</span><OpenBadge lang={lang} /></p>
         <dl class="hours">
           {site.hours.map((h) => (
@@ -39,22 +41,23 @@ const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[ope
           ))}
         </dl>
       </div>
-      <div class="col">
+      <div class="col" data-m="fade" style="--d: 500ms">
         <p class="col-title"><span>{ui.address[lang]}</span></p>
         <p class="addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</p>
         <a class="link" href={a.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} /> {ui.directions[lang]} <Icon name="arrow" size={14} /></a>
       </div>
-      <div class="col">
+      <div class="col" data-m="fade" style="--d: 640ms">
         <p class="col-title"><span>{ui.follow[lang]}</span></p>
         <a class="link" href={waLink(lang, 'general')} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} /> WhatsApp</a>
         <a class="link" href={site.phoneHref}><Icon name="phone" size={16} /> {site.phone}</a>
         <a class="link" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener"><Icon name="instagram" size={16} /> @{site.instagram}</a>
       </div>
     </div>
+    </div>
 
-    <p class="slogan reveal">{site.slogan[lang]}</p>
+    <p class="slogan" style={`--n: ${sloganWords.length}`}>{sloganWords.map((w, i) => <><span class="w" style={`--i: ${i}`}>{w}</span>{' '}</>)}</p>
 
-    <div class="final" data-visit-cta>
+    <div class="final" data-visit-cta data-m="lift">
       <a class="btn btn-solid" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
         <span>{ui.reserveTable[lang]}</span>
         <span class="btn-ico"><Icon name="whatsapp" size={20} /></span>
@@ -76,7 +79,8 @@ const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[ope
   .headline { position: relative; margin-top: 12px; }
   .open { font-size: clamp(3rem, 15vw, 9rem); text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
   .open .ln { display: block; }
-  .monkey { position: absolute; right: -4px; bottom: -14px; width: 30vw; max-width: 200px; height: auto; rotate: 10deg; animation: swing 5s var(--ease-out) infinite alternate; transform-origin: 70% 0; pointer-events: none; }
+  .monkey-wrap { position: absolute; right: -4px; bottom: -14px; width: 30vw; max-width: 200px; pointer-events: none; }
+  .monkey { width: 100%; height: auto; rotate: 10deg; transform-origin: 70% 0; }
   @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 
   .board { display: grid; margin-top: 28px; }
@@ -90,11 +94,37 @@ const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[ope
   .hours small { display: block; color: var(--ink-soft); font-size: 0.72rem; }
   .addr { font-family: var(--font-display); font-weight: 700; font-variation-settings: 'SOFT' 100; font-size: 1.35rem; line-height: 1.25; }
   .link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 700; text-decoration: none; color: var(--ink); }
+  .link :global(svg:last-child) { transition: translate 0.4s var(--ease-spring); }
+  .link:hover :global(svg:last-child) { translate: 3px -3px; }
   .link:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
   .slogan { margin: 40px auto 0; max-width: 20ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 100; font-size: clamp(1.6rem, 7vw, 2.8rem); line-height: 1.15; text-wrap: balance; }
   .final { display: flex; justify-content: center; margin-top: 26px; }
   .final .btn { width: 100%; max-width: 420px; }
+
+  /* ---------- Motion (skipped entirely under reduced motion) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .monkey { animation: swing 5s var(--ease-out) 1.8s infinite alternate; }
+    /* the coral WhatsApp circle slowly breathes to invite the tap */
+    .final .btn-ico { animation: breathe 3.6s var(--ease-out) 1.5s infinite; }
+    @keyframes breathe { 0%, 70%, 100% { transform: none; } 82% { transform: scale(1.12); } 92% { transform: scale(0.98); } }
+    /* the slogan lights up word by word as you scroll through it */
+    @supports (animation-timeline: view()) {
+      .slogan { view-timeline: --slogan block; }
+      .slogan .w {
+        --step: calc(36% / var(--n, 12));
+        /* longhands on purpose: the minifier would fold a shorthand and drop the timeline */
+        display: inline-block;
+        animation-name: ink;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --slogan;
+        animation-range: cover calc(18% + var(--i) * var(--step)) cover calc(30% + var(--i) * var(--step));
+      }
+      /* dim words stay readable (≥3:1 for large text); they rise into full ink */
+      @keyframes ink { from { opacity: 0.62; translate: 0 0.18em; } to { opacity: 1; translate: 0 0; } }
+    }
+  }
 
   .foot { margin-top: 56px; padding: 26px 0 calc(100px + env(safe-area-inset-bottom)); border-top: var(--line) solid var(--ink); }
   .flogo { width: 104px; height: auto; }
@@ -106,6 +136,6 @@ const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[ope
     .board { grid-template-columns: repeat(3, 1fr); }
     .col { padding: 26px 28px; }
     .col + .col { border-top: 0; border-left: var(--line) solid var(--ink); }
-    .monkey { right: 4%; bottom: auto; top: -10px; }
+    .monkey-wrap { right: 4%; bottom: auto; top: -10px; }
   }
 </style>

@@ -30,25 +30,25 @@ const plateB = dishImage('huevos-turcos')!;
       </nav>
     </div>
 
-    <div class="grid">
+    <div class="grid" data-mg>
       <div class="copy">
-        <div class="meta">
+        <div class="meta" data-m="fade">
           <span class="eyebrow">{site.hero.eyebrow[lang]}</span>
           <OpenBadge lang={lang} />
         </div>
 
-        <h1 class="display title">
+        <h1 class="display title" data-m="reg" style="--d: 520ms">
           <span class="sr-only">{site.hero.title[lang]}</span>
           <span aria-hidden="true">
             {lines.map((l, i) => (
-              <span class="line">{l}{i === lines.length - 1 && <span class="dot">.</span>}</span>
+              <span class="line" data-m="rise" style={`--d: ${80 + i * 95}ms`}>{l}{i === lines.length - 1 && <span class="dot" data-m="drop" style={`--d: ${420 + lines.length * 95}ms`}>.</span>}</span>
             ))}
           </span>
         </h1>
 
-        <p class="sub">{site.hero.sub[lang]}</p>
+        <p class="sub" data-m="fade" style="--d: 420ms">{site.hero.sub[lang]}</p>
 
-        <div class="ctas" data-hero-cta>
+        <div class="ctas" data-hero-cta data-m="fade" style="--d: 520ms">
           <a class="btn btn-solid" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
             <span>{ui.reserve[lang]}</span>
             <span class="btn-ico"><Icon name="whatsapp" size={20} /></span>
@@ -57,18 +57,18 @@ const plateB = dishImage('huevos-turcos')!;
             <Icon name="pin" size={17} /><span>{ui.directions[lang]}</span>
           </a>
         </div>
-        <p class="hours mono"><Icon name="clock" size={14} /> {hoursLine}</p>
+        <p class="hours mono" data-m="fade" style="--d: 620ms"><Icon name="clock" size={14} /> {hoursLine}</p>
       </div>
 
       <div class="plates" aria-hidden="true">
-        <div class="cutout plate a">
+        <div class="cutout plate a" data-m="roll" style="--d: 260ms; --from-x: 160px; --spin: 70deg">
           <Image src={plateA} alt="" widths={[260, 420, 640]} sizes="(min-width: 900px) 360px, 52vw" quality={72} loading="eager" />
         </div>
-        <div class="cutout plate b">
+        <div class="cutout plate b" data-m="roll" style="--d: 430ms; --from-x: 0px; --from-y: 110px; --spin: -50deg">
           <Image src={plateB} alt="" widths={[200, 320, 480]} sizes="(min-width: 900px) 240px, 38vw" quality={70} loading="eager" />
         </div>
-        <span class="sticker"><span>{lang === 'es' ? 'Hecho' : 'Made'}</span><span>{lang === 'es' ? 'en casa' : 'in house'}</span><Icon name="star" size={14} /></span>
-        <Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 170px, 30vw" class="monkey" loading="eager" />
+        <span class="sticker" data-m="slap" style="--d: 950ms"><span>{lang === 'es' ? 'Hecho' : 'Made'}</span><span>{lang === 'es' ? 'en casa' : 'in house'}</span><Icon name="star" size={14} /></span>
+        <span class="monkey-wrap" data-m="swing-in" style="--d: 700ms"><Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 170px, 30vw" class="monkey" loading="eager" /></span>
       </div>
     </div>
   </div>
@@ -97,6 +97,7 @@ const plateB = dishImage('huevos-turcos')!;
     text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38);
   }
   .title .line { display: block; }
+  .title .dot { display: inline-block; }
   .sub { margin-top: 16px; font-size: 1rem; line-height: 1.5; max-width: 40ch; color: var(--ink); font-weight: 500; }
 
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
@@ -109,7 +110,8 @@ const plateB = dishImage('huevos-turcos')!;
   .plate { position: absolute; }
   .plate.a { width: 200px; height: 200px; right: -54px; top: 10px; }
   .plate.b { width: 140px; height: 140px; right: 148px; top: 70px; }
-  .monkey { position: absolute; width: 112px; height: auto; left: -6px; top: -6px; rotate: -8deg; animation: swing 4.5s var(--ease-out) infinite alternate; transform-origin: 80% 0%; }
+  .monkey-wrap { position: absolute; width: 112px; left: -6px; top: -6px; z-index: 1; }
+  .monkey { width: 100%; height: auto; rotate: -8deg; transform-origin: 80% 0%; }
   @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
   .sticker {
     position: absolute; right: 118px; top: -4px;
@@ -120,6 +122,27 @@ const plateB = dishImage('huevos-turcos')!;
     font-size: 0.86rem; line-height: 1; text-transform: uppercase; text-align: center;
     rotate: -14deg;
     z-index: 2;
+  }
+
+  /* ---------- Motion (skipped entirely under reduced motion) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .monkey { animation: swing 4.5s var(--ease-out) 2s infinite alternate; }
+    /* one nudge on the WhatsApp icon after the opening sequence */
+    .ctas .btn-ico { animation: wiggle 0.8s var(--ease-out) 3.2s 1 both; }
+    @keyframes wiggle {
+      0%, 100% { transform: none; }
+      20% { transform: rotate(-16deg) scale(1.08); }
+      40% { transform: rotate(12deg) scale(1.08); }
+      60% { transform: rotate(-8deg); }
+      80% { transform: rotate(4deg); }
+    }
+    @supports (animation-timeline: scroll()) {
+      /* plates keep turning while you scroll away, and drift at their own pace */
+      .plate :global(img) { animation-name: plate-spin; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 140vh; }
+      .plates { animation-name: plates-drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+      @keyframes plate-spin { to { rotate: 80deg; } }
+      @keyframes plates-drift { to { translate: 0 -90px; } }
+    }
   }
 
   @media (min-width: 768px) {
@@ -134,7 +157,7 @@ const plateB = dishImage('huevos-turcos')!;
     .plates { height: 520px; margin-top: 0; }
     .plate.a { width: 380px; height: 380px; right: -40px; top: 40px; }
     .plate.b { width: 230px; height: 230px; right: 280px; top: 290px; }
-    .monkey { width: 170px; left: 10px; top: 10px; }
+    .monkey-wrap { width: 170px; left: 10px; top: 10px; }
     .sticker { width: 120px; height: 120px; font-size: 1.15rem; right: 290px; top: 120px; }
     .sub { font-size: 1.1rem; }
   }
