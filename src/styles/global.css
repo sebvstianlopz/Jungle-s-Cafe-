@@ -1,0 +1,141 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/manrope';
+@import '@fontsource/allura/400.css';
+
+/* ---------- Tokens: light botanical ---------- */
+:root {
+  --cream: #f6f0e3;
+  --cream-2: #efe6d3;
+  --paper: #fffcf5;
+  --ink: #16301f;          /* deep jungle green */
+  --ink-2: #3c5444;        /* body text */
+  --ink-3: #55675a;        /* muted */
+  --leaf: #2f6b45;
+  --leaf-2: #5c8b5f;
+  --sage: #c9d6bf;
+  --sage-2: #e3eadb;
+  --coral: #ad4520;        /* prices: from the mural's orange leaves */
+  --coral-soft: #f4dccf;
+  --wine: #7a1f2b;         /* Art and Wine script */
+  --olive: #a6a77c;
+
+  --hair: rgba(22, 48, 31, 0.09);
+  --hair-2: rgba(22, 48, 31, 0.16);
+  --shadow-soft: 0 1px 1px rgba(22, 48, 31, 0.03), 0 8px 24px -10px rgba(22, 48, 31, 0.14), 0 24px 48px -28px rgba(22, 48, 31, 0.18);
+  --shadow-float: 0 10px 30px -12px rgba(22, 48, 31, 0.28);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-script: 'Allura', cursive;
+
+  --r-xl: 2rem;
+  --r-lg: 1.5rem;
+  --r-md: 1rem;
+  --bezel: 6px;
+
+  --gutter: 16px;
+  --max: 1160px;
+  --nav-h: 112px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 32px; --nav-h: 120px; }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
+}
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+/* Paper grain — fixed, never on scrolling content */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { color: var(--ink); font-family: var(--font-display); font-weight: 500; margin: 0; line-height: 1.1; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 8px; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Shared primitives ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--sage-2);
+  color: var(--leaf);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Double-bezel shell */
+.bezel {
+  padding: var(--bezel);
+  border-radius: var(--r-xl);
+  background: rgba(22, 48, 31, 0.035);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.bezel > .core {
+  border-radius: calc(var(--r-xl) - var(--bezel));
+  background: var(--paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--shadow-soft);
+  overflow: hidden;
+}
+
+.price { color: var(--coral); font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+.veg-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--sage-2);
+  color: var(--leaf);
+  flex: none;
+  vertical-align: -0.2em;
+}
+.veg-dot svg { width: 0.75rem; height: 0.75rem; }
+
+/* ---------- Reveal on scroll ---------- */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}

@@ -1,0 +1,338 @@
+---
+import { Image } from 'astro:assets';
+import type { Item, Lang } from '../data/types';
+import { ui } from '../data/site';
+import { dishImage } from '../lib/images';
+import { money } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props { item: Item; lang: Lang; eager?: boolean }
+const { item, lang, eager = false } = Astro.props;
+const img = dishImage(item.image);
+const fav = item.tags?.includes('fav');
+const veg = item.tags?.includes('veg');
+const steps = item.steps ?? [];
+const after = item.stepsAfter ?? [];
+const sheetId = `sheet-${item.id}`;
+---
+<article class="bezel dish reveal" id={`dish-${item.id}`}>
+  <div class="core">
+    {img && (
+      <button class="photo" type="button" data-open-sheet={sheetId} aria-label={`${ui.viewPhoto[lang]}: ${item.name[lang]}`}>
+        <Image
+          src={img}
+          alt={item.imageAlt?.[lang] ?? item.name[lang]}
+          widths={[360, 560, 760]}
+          sizes="(min-width: 1024px) 360px, (min-width: 768px) 46vw, calc(100vw - 44px)"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          quality={72}
+        />
+        {fav && <span class="badge"><Icon name="star" size={12} /> {ui.favorite[lang]}</span>}
+        <span class="zoom" aria-hidden="true"><Icon name="expand" size={14} /></span>
+      </button>
+    )}
+
+    <div class="body">
+      <header class="head">
+        <h4 class="name">
+          {item.name[lang]}
+          {veg && <span class="veg-dot" title={ui.veg[lang]}><Icon name="leaf" size={12} /><span class="sr-only">{ui.veg[lang]}</span></span>}
+        </h4>
+        {item.price !== undefined && <span class="price big">{money(item.price)}</span>}
+      </header>
+
+      {!img && fav && <span class="badge inline"><Icon name="star" size={12} /> {ui.favorite[lang]}</span>}
+
+      {item.sizes && (
+        <ul class="sizes" aria-label={ui.sizes[lang]}>
+          {item.sizes.map((s) => (
+            <li><span class="oz">{s.label}</span>{s.price !== undefined && <span class="price">{money(s.price)}</span>}</li>
+          ))}
+        </ul>
+      )}
+
+      {item.desc && <p class="desc">{item.desc[lang]}</p>}
+
+      {item.chips && (
+        <ul class="chips">
+          {item.chips.map((c) => (
+            <li>{c.veg && <span class="veg-dot"><Icon name="leaf" size={12} /><span class="sr-only">{ui.veg[lang]}</span></span>}{c.label[lang]}</li>
+          ))}
+        </ul>
+      )}
+
+      {steps.length > 0 && (
+        <ol class="steps">
+          {steps.map((s) => <li>{s[lang]}</li>)}
+        </ol>
+      )}
+
+      {item.tiers && (
+        <div class="tiers">
+          {item.tiersTitle && (
+            <p class="tiers-title">
+              {(steps.length > 0 || after.length > 0) && <span class="num">{steps.length + 1}</span>}
+              {item.tiersTitle[lang]}
+            </p>
+          )}
+          <ul>
+            {item.tiers.map((tier) => (
+              <li>
+                <span class="tier-label">
+                  {tier.label[lang]}
+                  {tier.veg && <span class="veg-dot"><Icon name="leaf" size={12} /><span class="sr-only">{ui.veg[lang]}</span></span>}
+                  {tier.note && <small class="tier-note">{tier.note[lang]}</small>}
+                </span>
+                <span class="leader" aria-hidden="true"></span>
+                <span class="price">{money(tier.price)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {after.length > 0 && (
+        <ol class="steps" start={steps.length + (item.tiers ? 2 : 1)} style={`--start: ${steps.length + (item.tiers ? 1 : 0)}`}>
+          {after.map((s) => <li>{s[lang]}</li>)}
+        </ol>
+      )}
+
+      {item.notes && (
+        <ul class="notes">
+          {item.notes.map((n) => <li><Icon name="leaf" size={14} />{n[lang]}</li>)}
+        </ul>
+      )}
+
+      {item.addons && (
+        <div class="addons">
+          <p class="addons-title">{ui.extras[lang]}</p>
+          <ul>
+            {item.addons.map((a) => (
+              <li>
+                <span class="plus" aria-hidden="true"><Icon name="plus" size={12} /></span>
+                <span class="addon-text">{a.text[lang]}</span>
+                {a.price !== undefined && (
+                  <span class="price small">+{money(a.price)}{a.each && <span class="each"> {ui.each[lang]}</span>}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+</article>
+
+{img && (
+  <dialog class="sheet" id={sheetId} aria-label={item.name[lang]}>
+    <div class="sheet-inner">
+      <span class="grab" aria-hidden="true"></span>
+      <button class="sheet-close" type="button" data-close-sheet aria-label={ui.close[lang]}><Icon name="close" size={18} /></button>
+      <Image
+        src={img}
+        alt={item.imageAlt?.[lang] ?? item.name[lang]}
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 768px) 640px, 100vw"
+        loading="lazy"
+        decoding="async"
+        quality={78}
+        class="sheet-img"
+      />
+      <div class="sheet-body">
+        <div class="head">
+          <h4 class="name">{item.name[lang]}</h4>
+          {item.price !== undefined && <span class="price big">{money(item.price)}</span>}
+        </div>
+        {item.desc && <p class="desc">{item.desc[lang]}</p>}
+      </div>
+    </div>
+  </dialog>
+)}
+
+<style>
+  .dish { break-inside: avoid; margin-bottom: 14px; }
+  .photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--sage-2);
+    cursor: zoom-in;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .photo:hover :global(img) { transform: scale(1.035); }
+  .badge {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 252, 245, 0.9);
+    color: var(--coral);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
+  }
+  .badge.inline { position: static; margin-top: 8px; background: var(--coral-soft); box-shadow: none; }
+  .zoom {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(22, 48, 31, 0.55);
+    color: #fff;
+  }
+
+  .body { padding: 18px 18px 20px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .name {
+    font-size: 1.22rem;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 36, 'SOFT' 50;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .name .veg-dot { margin-left: 6px; }
+  .price.big { font-size: 1.2rem; }
+  .price.small { font-size: 0.86rem; }
+  .each { font-family: var(--font-body); font-weight: 600; font-size: 0.72rem; color: var(--ink-3); }
+
+  .desc { margin-top: 8px; font-size: 0.93rem; color: var(--ink-2); text-wrap: pretty; }
+
+  .sizes { display: flex; gap: 8px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .sizes li {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--cream);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .oz { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-3); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+  .chips li {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    background: var(--sage-2);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .chips li:not(:has(.veg-dot)) { padding-left: 12px; }
+
+  .steps {
+    list-style: none;
+    counter-reset: step var(--start, 0);
+    padding: 0;
+    margin: 14px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .steps li::before, .num {
+    content: counter(step);
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .tiers { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--cream); box-shadow: inset 0 0 0 1px var(--hair); }
+  .tiers-title { display: flex; align-items: center; gap: 10px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--leaf); margin-bottom: 6px; }
+  .tiers-title .num { flex: none; letter-spacing: 0; }
+  .tiers ul { list-style: none; padding: 0; margin: 0; }
+  .tiers li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 0.92rem; color: var(--ink); }
+  .tiers li + li { border-top: 1px dashed var(--hair-2); }
+  .tier-label { display: block; }
+  .tier-label .veg-dot { margin-left: 6px; }
+  .tier-note { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--ink-3); line-height: 1.45; }
+  .leader { flex: 1; }
+
+  .notes { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+  .notes li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 0.84rem; font-style: italic; color: var(--ink-3); }
+  .notes li :global(svg) { margin-top: 3px; color: var(--leaf-2); }
+
+  .addons { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .addons-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  .addons ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .addons li { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: baseline; font-size: 0.84rem; line-height: 1.45; }
+  .plus { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 999px; background: var(--coral-soft); color: var(--coral); transform: translateY(3px); }
+
+  /* ---------- Sheet ---------- */
+  .sheet {
+    padding: 0;
+    border: 0;
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 640px;
+    max-height: 92dvh;
+    background: transparent;
+    overflow: visible;
+  }
+  .sheet::backdrop { background: rgba(14, 28, 19, 0.55); }
+  .sheet-inner {
+    position: relative;
+    background: var(--paper);
+    border-radius: 28px 28px 0 0;
+    overflow: hidden auto;
+    max-height: 92dvh;
+    box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.4);
+  }
+  .grab { position: absolute; z-index: 2; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, 0.8); }
+  .sheet-close {
+    position: absolute; z-index: 2; top: 14px; right: 14px;
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 999px;
+    background: rgba(255, 252, 245, 0.92); color: var(--ink);
+    cursor: pointer;
+  }
+  .sheet :global(.sheet-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .sheet-body { padding: 20px 22px calc(26px + env(safe-area-inset-bottom)); }
+  .sheet-body .name { font-size: 1.5rem; }
+
+  .sheet[open] .sheet-inner { animation: sheet-up 0.55s var(--ease-spring); }
+  .sheet[open]::backdrop { animation: fade 0.4s var(--ease-out); }
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (min-width: 768px) {
+    .sheet { margin: auto; }
+    .sheet-inner { border-radius: 28px; }
+    .sheet[open] .sheet-inner { animation: sheet-pop 0.5s var(--ease-spring); }
+    @keyframes sheet-pop { from { transform: translateY(24px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>

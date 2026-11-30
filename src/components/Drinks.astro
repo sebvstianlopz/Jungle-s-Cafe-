@@ -1,0 +1,149 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { drinks } from '../data/menu';
+import { ui } from '../data/site';
+import { tr, money } from '../lib/format';
+import { dishImage } from '../lib/images';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const capuchino = dishImage('capuchino')!;
+const tables = [
+  { id: 'calientes', data: drinks.hot },
+  { id: 'frias', data: drinks.cold },
+];
+---
+<section class="meal" id="bebidas-meal" aria-labelledby="bebidas-title">
+  <header class="meal-head wrap reveal">
+    <h2 id="bebidas-title" class="meal-title">{drinks.title[lang]}</h2>
+    <p class="ask"><Icon name="leaf" size={14} /> {drinks.askPrices[lang]}</p>
+  </header>
+
+  <div class="wrap drinks-grid">
+    {tables.map(({ id, data }) => (
+      <section class="sec" id={id} data-meal="bebidas" aria-labelledby={`${id}-t`}>
+        <div class="bezel reveal">
+          <div class="core pad">
+            <div class="table-head">
+              <h3 id={`${id}-t`} class="sec-title">{data.title[lang]}</h3>
+              {data.sizes.length > 1 && (
+                <span class="cols" aria-hidden="true">{data.sizes.map((s) => <span>{s}</span>)}</span>
+              )}
+            </div>
+            <ul class="drink-rows">
+              {data.rows.map((r) => (
+                <li>
+                  <span class="dname">
+                    {r.name[lang]}
+                    {'fav' in r && r.fav && <span class="fav" title={ui.favorite[lang]}><Icon name="star" size={12} /></span>}
+                  </span>
+                  <span class="cols">
+                    {data.sizes.length > 1
+                      ? data.sizes.map((s) => (r.sizes.includes(s) ? <span class="oz">{s}</span> : <span class="na" aria-hidden="true">—</span>))
+                      : <span class="oz">{r.sizes[0]}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {id === 'calientes' && (
+              <div class="milks">
+                <p class="mini-title">{drinks.milks.title[lang]}</p>
+                <p>{drinks.milks.text[lang]} <em>{drinks.milks.note[lang]}</em></p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <figure class="bezel capu reveal">
+      <div class="core">
+        <Image src={capuchino} alt={lang === 'es' ? 'Capuchino con whipped cream y canela' : 'Cappuccino with whipped cream and cinnamon'} widths={[360, 540]} sizes="(min-width: 768px) 360px, calc(100vw - 44px)" loading="lazy" />
+        <figcaption>
+          <span class="script">{lang === 'es' ? 'Capuchino whipped cream y canela' : 'Whipped cream & cinnamon cappuccino'}</span>
+        </figcaption>
+      </div>
+    </figure>
+
+    <div class="bezel reveal">
+      <div class="core pad">
+        <div class="table-head">
+          <h3 class="sec-title">{drinks.flavors.title[lang]}</h3>
+          <span class="price">+{money(drinks.flavors.price)}</span>
+        </div>
+        <ul class="pills">
+          {drinks.flavors.list.map((f) => <li>{tr(f, lang)}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <section class="sec" id="batidas" data-meal="bebidas" aria-labelledby="batidas-t">
+      <div class="bezel reveal">
+        <div class="core pad">
+          <div class="table-head">
+            <h3 id="batidas-t" class="sec-title">{drinks.shakes.title[lang]}</h3>
+            <span class="oz">{drinks.shakes.size}</span>
+          </div>
+          <p class="mini-title">{drinks.shakes.fruitsTitle[lang]}</p>
+          <ul class="pills">
+            {drinks.shakes.fruits.map((f) => <li>{f[lang]}</li>)}
+          </ul>
+          <ul class="specials">
+            {drinks.shakes.specials.map((s) => (
+              <li><span class="dname">{s.name[lang]}</span>{'desc' in s && s.desc && <span class="sdesc">{s.desc[lang]}</span>}</li>
+            ))}
+          </ul>
+          <p class="sweet">{drinks.shakes.sweeteners[lang]}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="jugos" data-meal="bebidas" aria-labelledby="jugos-t">
+      <div class="bezel reveal">
+        <div class="core pad juices">
+          <h3 id="jugos-t" class="sec-title">{drinks.juices.title[lang]}</h3>
+          <ul class="pills big">
+            {drinks.juices.list.map((j) => <li>{j[lang]}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<style>
+  .ask { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.85rem; color: var(--ink-3); font-style: italic; }
+  .drinks-grid { display: grid; gap: 14px; }
+  .pad { padding: 18px; }
+  .table-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .sec-title { font-size: 1.35rem; }
+  .cols { display: grid; grid-template-columns: repeat(3, 42px); justify-items: end; gap: 4px; }
+  .table-head .cols { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; color: var(--ink-3); }
+  .drink-rows { list-style: none; padding: 0; margin: 0; }
+  .drink-rows li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--hair-2); }
+  .dname { color: var(--ink); font-weight: 600; font-size: 0.93rem; display: inline-flex; align-items: center; gap: 6px; }
+  .fav { color: var(--coral); display: inline-flex; }
+  .oz { font-size: 0.72rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: var(--sage-2); color: var(--leaf); letter-spacing: 0.04em; }
+  .na { color: var(--hair-2); }
+  .milks { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--cream); font-size: 0.86rem; }
+  .milks em { color: var(--ink-3); }
+  .mini-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--leaf); margin: 4px 0 6px; }
+  .pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  .pills li { padding: 6px 12px; border-radius: 999px; background: var(--cream); box-shadow: inset 0 0 0 1px var(--hair); font-size: 0.84rem; color: var(--ink); font-weight: 500; }
+  .pills.big li { font-size: 0.95rem; padding: 8px 14px; background: var(--coral-soft); box-shadow: none; color: #6f2a13; font-weight: 600; }
+  .specials { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+  .specials li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--sage-2); }
+  .sdesc { font-size: 0.84rem; color: var(--ink-2); }
+  .sweet { margin-top: 12px; font-size: 0.84rem; color: var(--ink-3); font-style: italic; }
+  .capu { margin: 0; }
+  .capu .core { position: relative; }
+  .capu :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .capu figcaption { position: absolute; inset: auto 0 0 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(14, 28, 19, 0.75)); }
+  .capu .script { font-family: var(--font-script); font-size: 1.9rem; color: #fff8ec; line-height: 1; }
+
+  @media (min-width: 768px) {
+    .drinks-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+</style>

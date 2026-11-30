@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { site, ui } from '../data/site';
+import Icon from './Icon.astro';
+import logo from '../assets/brand/logo.png';
+import mural from '../assets/brand/mural.jpg';
+import monstera from '../assets/brand/monstera.png';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<header class="hero">
+  <Image src={monstera} alt="" width={380} quality={60} class="leaf leaf-a" loading="eager" fetchpriority="low" decoding="async" />
+  <div class="wrap">
+    <div class="topbar">
+      <nav class="lang" aria-label={ui.langSwitch[lang]}>
+        <a href="/" hreflang="es" lang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
+        <a href="/en/" hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
+      </nav>
+      <a class="call" href={site.phoneHref}>
+        <span>{ui.callOrder[lang]}</span>
+        <span class="call-ico"><Icon name="phone" size={16} /></span>
+      </a>
+    </div>
+
+    <div class="brand">
+      <div class="brand-text">
+        <h1>
+          <Image src={logo} alt={site.name} widths={[180, 360, 640]} sizes="(min-width: 768px) 320px, 178px" class="logo" loading="eager" fetchpriority="high" />
+        </h1>
+        <p class="place"><span class="script">{ui.menu[lang]}</span> · Trujillo Alto, PR</p>
+      </div>
+      <figure class="arch" aria-hidden="true">
+        <Image src={mural} alt="" widths={[180, 280, 400]} sizes="(min-width: 768px) 190px, 25vw" quality={72} loading="eager" />
+      </figure>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 12px 0 12px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .leaf {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.16;
+    width: 260px;
+    transform-origin: 20% 80%;
+  }
+  .leaf-a { top: -70px; left: -90px; rotate: 140deg; animation: sway 9s var(--ease-out) infinite alternate; }
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .lang {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 252, 245, 0.7);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .lang a {
+    min-width: 44px;
+    min-height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    transition: background 0.4s var(--ease-spring), color 0.4s var(--ease-spring);
+  }
+  .lang a[aria-current='page'] { background: var(--ink); color: var(--cream); }
+
+  .call {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 5px 5px 16px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-float);
+    transition: transform 0.5s var(--ease-spring);
+  }
+  .call:active { transform: scale(0.97); }
+  .call-ico {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    background: rgba(246, 240, 227, 0.14);
+    transition: transform 0.5s var(--ease-spring);
+  }
+  .call:hover .call-ico { transform: translate(2px, -1px) scale(1.05); }
+
+  .brand {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .brand h1 { line-height: 0; }
+  .logo { width: min(100%, 178px); height: auto; }
+  .place {
+    margin-top: 2px;
+    font-size: 0.64rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .script {
+    font-family: var(--font-script);
+    font-size: 1.7rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--leaf);
+    vertical-align: -0.22em;
+    margin-right: 2px;
+  }
+
+  .arch {
+    margin: 0;
+    width: 25vw;
+    max-width: 200px;
+    aspect-ratio: 3 / 4;
+    border-radius: 999px 999px 22px 22px;
+    padding: 5px;
+    background: rgba(22, 48, 31, 0.04);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .arch :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    border-radius: 999px 999px 18px 18px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  @media (min-width: 768px) {
+    .hero { padding: 24px 0 28px; }
+    .brand { max-width: 760px; margin-inline: auto; gap: 48px; }
+    .logo { width: 320px; }
+    .leaf { width: 380px; top: -150px; left: -40px; }
+    .arch { width: 190px; }
+  }
+</style>

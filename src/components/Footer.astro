@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { site, ui } from '../data/site';
+import Icon from './Icon.astro';
+import logo from '../assets/brand/logo.png';
+import fern from '../assets/brand/fern.png';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const a = site.address;
+const hoursData = JSON.stringify(site.hours.map((h, i) => ({ days: i === 0 ? [1, 2, 3, 4, 5, 6] : [0], open: h.open, close: h.close })));
+---
+<footer class="foot">
+  <Image src={fern} alt="" width={520} class="fern" loading="lazy" />
+  <div class="wrap">
+    <p class="slogan reveal">{site.slogan[lang]}</p>
+
+    <div class="grid">
+      <div class="bezel reveal">
+        <div class="core pad">
+          <div class="row-title">
+            <h2 class="ft"><Icon name="clock" size={18} /> {ui.hours[lang]}</h2>
+            <span class="status" data-status data-open={ui.openNow[lang]} data-closed={ui.closedNow[lang]} data-hours={hoursData} hidden></span>
+          </div>
+          <dl class="hours">
+            {site.hours.map((h) => (
+              <div>
+                <dt>{h.days[lang]}</dt>
+                <dd>{h.label[lang]}<small>{h.kitchenLabel[lang]}</small></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <div class="bezel reveal">
+        <div class="core pad contact">
+          <Image src={logo} alt={site.name} width={200} class="flogo" loading="lazy" />
+          <a class="line" href={site.phoneHref}><span class="ico"><Icon name="phone" size={16} /></span>{site.phone}</a>
+          <a class="line" href={`https://instagram.com/${site.instagram}`} rel="noopener" target="_blank"><span class="ico"><Icon name="instagram" size={16} /></span>@{site.instagram}</a>
+          {a && (
+            <a class="line" href={a.mapsUrl ?? `https://maps.google.com/?q=${encodeURIComponent(`${a.street}, ${a.city}, ${a.region}`)}`} rel="noopener" target="_blank">
+              <span class="ico"><Icon name="pin" size={16} /></span>
+              <span>{a.street}, {a.city}<br /><small>{ui.directions[lang]}</small></span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <div class="warnings">
+      {site.warnings.map((w) => <p>{w[lang]}</p>)}
+    </div>
+    <p class="copy">© {new Date().getFullYear()} {site.name} · Trujillo Alto, Puerto Rico</p>
+  </div>
+</footer>
+
+<style>
+  .foot { position: relative; margin-top: 56px; padding: 56px 0 calc(32px + env(safe-area-inset-bottom)); background: var(--cream-2); overflow: hidden; isolation: isolate; }
+  .fern { position: absolute; z-index: -1; right: -120px; top: -40px; width: 380px; opacity: 0.12; pointer-events: none; }
+  .slogan {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 6vw, 2.4rem);
+    line-height: 1.2;
+    color: var(--ink);
+    text-align: center;
+    max-width: 22ch;
+    margin: 0 auto 32px;
+    text-wrap: balance;
+  }
+  .grid { display: grid; gap: 14px; }
+  .pad { padding: 20px; }
+  .row-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .ft { display: inline-flex; align-items: center; gap: 8px; font-size: 1.25rem; }
+  .status { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: var(--sage-2); color: var(--leaf); }
+  .status.closed { background: var(--coral-soft); color: #8a3418; }
+  .hours { margin: 0; display: grid; gap: 10px; }
+  .hours div { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px dashed var(--hair-2); }
+  .hours dt { font-weight: 700; color: var(--ink); font-size: 0.92rem; }
+  .hours dd { margin: 0; text-align: right; font-size: 0.92rem; }
+  .hours small { display: block; color: var(--ink-3); font-size: 0.78rem; }
+  .contact { display: grid; gap: 4px; justify-items: start; }
+  .flogo { width: 150px; margin-bottom: 8px; }
+  .line { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+  .line small { color: var(--ink-3); font-weight: 500; }
+  .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; background: var(--sage-2); color: var(--leaf); flex: none; }
+  .warnings { margin-top: 28px; display: grid; gap: 10px; font-size: 0.76rem; line-height: 1.55; color: var(--ink-3); max-width: 70ch; }
+  .copy { margin-top: 20px; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--ink-3); }
+
+  @media (min-width: 768px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-status]');
+  if (el) {
+    try {
+      const hours: { days: number[]; open: string; close: string }[] = JSON.parse(el.dataset.hours || '[]');
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Puerto_Rico', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+      const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+      const now = get('hour') + ':' + get('minute');
+      const open = hours.some((h) => h.days.includes(day) && now >= h.open && now < h.close);
+      el.textContent = open ? el.dataset.open || '' : el.dataset.closed || '';
+      el.classList.toggle('closed', !open);
+      el.hidden = false;
+    } catch {
+      /* leave hidden */
+    }
+  }
+</script>

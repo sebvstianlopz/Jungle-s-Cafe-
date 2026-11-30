@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { site } from '../data/site';
+import { artImages } from '../lib/images';
+import { money } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const aw = site.artWine;
+const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
+---
+<section class="wrap aw-wrap reveal" aria-labelledby="aw-title">
+  <div class="bezel">
+    <div class="core aw">
+      <div class="thumbs" aria-hidden="true">
+        {thumbs.map((img, i) => (
+          <Image src={img} alt="" width={96} densities={[1, 2]} quality={70} class={`t t${i}`} loading="eager" />
+        ))}
+      </div>
+      <div class="aw-text">
+        <p class="kicker"><Icon name="wine" size={14} /> {aw.kicker[lang]}</p>
+        <h2 id="aw-title" class="aw-title">{aw.title}</h2>
+        <p class="desc">{aw.desc[lang]}</p>
+      </div>
+      <div class="row">
+        <span class="aw-price">{money(aw.price)}</span>
+        <a class="aw-cta" href={site.phoneHref}>
+          <span>{aw.cta[lang]}</span>
+          <span class="ico"><Icon name="arrow" size={14} /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .aw-wrap { margin-top: 4px; }
+  .aw {
+    position: relative;
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 14px;
+    padding: 14px 14px 14px 12px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(255, 252, 245, 0.35), transparent 60%),
+      #b2b48a;
+    color: #2a2516;
+  }
+  .thumbs { position: relative; height: 100%; min-height: 120px; }
+  .t {
+    position: absolute;
+    width: 54px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 2px solid #1d1a14;
+    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
+  }
+  .t0 { top: 4px; left: 0; rotate: -6deg; }
+  .t1 { top: 30px; left: 18px; rotate: 5deg; z-index: 1; }
+  .t2 { top: 66px; left: 2px; rotate: -3deg; }
+
+  .kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #3c3a22;
+  }
+  .aw-title {
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: 2.3rem;
+    line-height: 1;
+    color: var(--wine);
+    margin: 4px 0 2px;
+  }
+  .aw-text { min-width: 0; }
+  .desc { font-size: 0.8rem; line-height: 1.45; color: #2f2c1c; }
+  .row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .aw-price { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--wine); }
+  .aw-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px;
+    padding: 5px 5px 5px 12px;
+    line-height: 1.2;
+    border-radius: 999px;
+    background: var(--wine);
+    color: #fbefe9;
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform 0.5s var(--ease-spring);
+  }
+  .aw-cta:active { transform: scale(0.97); }
+  @media (max-width: 374px) { .aw-cta { white-space: normal; } }
+  .aw-cta .ico {
+    flex: none;
+    width: 30px; height: 30px; display: grid; place-items: center;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+    transition: transform 0.5s var(--ease-spring);
+  }
+  .aw-cta:hover .ico { transform: translate(2px, -2px) scale(1.06); }
+
+  @media (min-width: 768px) {
+    .aw { grid-template-columns: 220px 1fr auto; padding: 22px 28px; align-items: center; }
+    .row { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 12px; }
+    .aw-cta { font-size: 0.78rem; }
+    .aw-price { font-size: 1.9rem; }
+    .thumbs { min-height: 170px; }
+    .t { width: 96px; height: 120px; }
+    .t0 { top: 6px; left: 0; }
+    .t1 { top: 22px; left: 62px; }
+    .t2 { top: 34px; left: 122px; }
+    .aw-title { font-size: 3.6rem; }
+    .desc { max-width: 52ch; font-size: 0.95rem; }
+  }
+</style>
