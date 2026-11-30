@@ -1,0 +1,32 @@
+---
+import type { Lang } from '../data/types';
+import { ticker } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = ticker.map((w) => w[lang]);
+---
+<div class="ticker reverse" aria-hidden="true">
+  <div class="track">
+    {[0, 1].map(() => (
+      <span class="run">
+        {words.map((w) => <><span class="w">{w}</span><span class="s">★</span></>)}
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker { margin-top: 26px; overflow: hidden; border-block: var(--line) solid var(--ink); }
+  .track { display: flex; width: max-content; animation: tick 38s linear infinite; }
+  .run { display: flex; align-items: center; flex: none; padding: 12px 0; }
+  .w {
+    font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100;
+    text-transform: uppercase; letter-spacing: -0.01em;
+    font-size: 1.35rem; line-height: 1; white-space: nowrap; padding-inline: 16px;
+  }
+  .s { color: var(--coral); font-size: 1.1rem; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+  @media (min-width: 768px) { .w { font-size: 1.8rem; padding-inline: 22px; } .run { padding: 16px 0; } }
+</style>

@@ -43,29 +43,30 @@ cards.push({
 <section class="sig" id="platos" aria-labelledby="sig-title">
   <div class="wrap">
     <header class="sig-head reveal">
-      <h2 id="sig-title" class="sig-title">{ui.ourDishes[lang]}</h2>
+      <h2 id="sig-title" class="display sig-title">{ui.ourDishes[lang]}<span class="dot">.</span></h2>
       <p class="sig-sub">{ui.ourDishesSub[lang]}</p>
     </header>
 
     <ul class="grid">
       {cards.map((c, i) => (
-        <li class="card reveal" id={`dish-${c.id}`} style={`--d: ${(i % 2) * 70}ms`}>
-          <button class="photo" type="button" data-open-sheet={`sheet-${c.id}`} aria-label={`${ui.viewPhoto[lang]}: ${c.name}`}>
-            <Image src={c.img} alt={c.alt} widths={[240, 360, 520]} sizes="(min-width: 1100px) 260px, (min-width: 768px) 30vw, 46vw" quality={70} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-            {c.fav && <span class="fav" title={ui.favorite[lang]}><Icon name="star" size={11} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
+        <li class="card reveal" id={`dish-${c.id}`}>
+          <button class="cutout photo" type="button" data-open-sheet={`sheet-${c.id}`} aria-label={`${ui.viewPhoto[lang]}: ${c.name}`}>
+            <Image src={c.img} alt={c.alt} widths={[240, 360, 520]} sizes="(min-width: 1100px) 240px, (min-width: 768px) 28vw, 42vw" quality={70} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
           </button>
+          {c.fav && <span class="star fav" title={ui.favorite[lang]}><Icon name="star" size={12} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
           <div class="info">
             <h3 class="name">
               {c.name}
               {c.veg && <span class="veg-dot" title={ui.veg[lang]}><Icon name="leaf" size={12} /><span class="sr-only">{ui.veg[lang]}</span></span>}
             </h3>
-            <p class="teaser">{c.teaser}</p>
-            <div class="foot">
-              {c.price ? <span class="price">{c.price.from && <small>{ui.from[lang]} </small>}{money(c.price.price)}</span> : <span></span>}
-              <a class="ask" href={waLink(lang, 'dish', c.name)} target="_blank" rel="noopener" aria-label={`${ui.askDish[lang]}: ${c.name}`}>
-                <Icon name="whatsapp" size={17} />
-              </a>
+            <div class="leader-row pr">
+              <span class="leader" aria-hidden="true"></span>
+              {c.price ? <span class="price">{c.price.from && <small>{ui.from[lang]} </small>}{money(c.price.price)}</span> : <span class="price muted">8oz · 12oz</span>}
             </div>
+            <p class="teaser">{c.teaser}</p>
+            <a class="ask" href={waLink(lang, 'dish', c.name)} target="_blank" rel="noopener" aria-label={`${ui.askDish[lang]}: ${c.name}`}>
+              <Icon name="whatsapp" size={15} /><span>{lang === 'es' ? 'Pregunta' : 'Ask'}</span>
+            </a>
           </div>
         </li>
       ))}
@@ -78,57 +79,45 @@ cards.push({
 </section>
 
 <style>
-  .sig { padding-top: 36px; }
-  .sig-head { display: grid; gap: 6px; margin-bottom: 18px; }
-  .sig-title {
-    font-size: clamp(2.2rem, 10vw, 3.6rem);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
-  }
-  .sig-sub { color: var(--ink-3); font-size: 0.95rem; max-width: 46ch; }
+  .sig { padding-top: 48px; }
+  .sig-head { display: grid; gap: 10px; margin-bottom: 26px; }
+  .sig-title { font-size: clamp(2.7rem, 13vw, 6rem); }
+  .sig-sub { font-size: 0.98rem; font-weight: 500; max-width: 42ch; }
 
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; }
-  .card { display: flex; flex-direction: column; transition-delay: var(--d); }
-  .photo {
-    position: relative; display: block; width: 100%; padding: 0; border: 0;
-    aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden;
-    background: var(--sage-2); cursor: zoom-in;
-    box-shadow: var(--shadow-soft);
-  }
-  .grid li:nth-child(4n + 1) .photo, .grid li:nth-child(4n + 4) .photo { border-radius: 999px 999px 22px 22px; }
-  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-  .photo:hover :global(img) { transform: scale(1.04); }
-  .fav {
-    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; display: grid; place-items: center;
-    border-radius: 999px; background: rgba(255, 252, 245, 0.92); color: var(--coral);
-  }
-  .info { display: flex; flex-direction: column; flex: 1; padding: 12px 2px 0; }
-  .name { font-size: 1.06rem; line-height: 1.2; letter-spacing: -0.01em; font-variation-settings: 'opsz' 36, 'SOFT' 50; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 18px; }
+  .card { position: relative; display: flex; flex-direction: column; }
+  .photo { display: block; width: calc(100% - 10px); margin: 5px; aspect-ratio: 1; padding: 0; border: 0; cursor: zoom-in; }
+  .photo :global(img) { transition: transform 1s var(--ease-out); }
+  .photo:hover :global(img) { transform: scale(1.06) rotate(2deg); }
+  .grid li:nth-child(odd) .photo { rotate: -2deg; }
+  .grid li:nth-child(even) .photo { rotate: 3deg; }
+  .fav { position: absolute; top: 0; right: 4px; width: 30px; height: 30px; z-index: 1; }
+  .fav :global(svg) { width: 14px; height: 14px; }
+
+  .info { display: flex; flex-direction: column; flex: 1; padding-top: 16px; }
+  .name { font-size: 1.08rem; font-weight: 800; font-variation-settings: 'SOFT' 100; line-height: 1.15; letter-spacing: -0.01em; }
   .name .veg-dot { margin-left: 4px; }
-  .teaser {
-    margin-top: 5px; font-size: 0.8rem; line-height: 1.45; color: var(--ink-3);
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .price { font-size: 1.05rem; }
-  .price small { font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pr { margin-top: 6px; }
+  .price { font-size: 0.98rem; }
+  .price small { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+  .price.muted { color: var(--ink-soft); font-size: 0.78rem; }
+  .teaser { margin-top: 6px; font-size: 0.8rem; line-height: 1.45; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .ask {
-    width: 44px; height: 44px; display: grid; place-items: center; flex: none;
-    border-radius: 999px; color: var(--leaf);
-    background: var(--sage-2);
-    transition: background 0.4s var(--ease-spring), color 0.4s var(--ease-spring), transform 0.5s var(--ease-spring);
+    margin-top: auto; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 0 14px; margin-top: 10px;
+    border: var(--line) solid var(--ink); border-radius: 999px;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none; color: var(--ink);
+    transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
   }
-  .ask:hover { background: #25d366; color: #0b2e17; }
-  .ask:active { transform: scale(0.94); }
+  .ask:hover { background: var(--ink); color: var(--paper); }
 
   @media (min-width: 768px) {
-    .sig { padding-top: 64px; }
-    .grid { grid-template-columns: repeat(3, 1fr); gap: 36px 24px; }
-    .name { font-size: 1.25rem; }
-    .teaser { font-size: 0.88rem; }
+    .sig { padding-top: 88px; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 56px 40px; }
+    .name { font-size: 1.3rem; }
+    .teaser { font-size: 0.9rem; }
   }
-  @media (min-width: 1100px) {
-    .grid { grid-template-columns: repeat(4, 1fr); }
-  }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 </style>

@@ -41,11 +41,13 @@ export const menu: Meal[] = [
   {
     id: 'desayunos',
     title: t('Desayunos', 'Breakfast'),
+    display: t('Pa’ empezar el día', 'To start the day'),
     kicker: t('¡Todo el día!', 'All day!'),
     sections: [
       {
         id: 'cremas',
         title: t('Cremas', 'Hot Cereals'),
+        display: t('Cremas calientitas', 'Warm cremas'),
         kind: 'cards',
         items: [
           {
@@ -77,6 +79,7 @@ export const menu: Meal[] = [
       {
         id: 'platos-desayuno',
         title: t('Platos', 'Plates'),
+        display: t('Los favoritos de la casa', 'House favorites'),
         kind: 'cards',
         items: [
           {
@@ -235,6 +238,7 @@ export const menu: Meal[] = [
       {
         id: 'creaciones-desayuno',
         title: t('Creaciones', 'Creations'),
+        display: t('A tu manera', 'Your way'),
         kind: 'cards',
         items: [
           {
@@ -358,6 +362,7 @@ export const menu: Meal[] = [
       {
         id: 'acompanantes',
         title: t('Acompañantes', 'Sides'),
+        display: t('Pa’ acompañar', 'On the side'),
         kind: 'list',
         rows: [
           { name: t('Dos huevos fritos o revueltos', 'Two eggs, fried or scrambled'), price: 6.5 },
@@ -385,11 +390,13 @@ export const menu: Meal[] = [
   {
     id: 'almuerzo',
     title: t('Almuerzo', 'Lunch'),
+    display: t('Pa’l almuerzo', 'Lunch time'),
     kicker: t('¡Todo el día!', 'All day!'),
     sections: [
       {
         id: 'sopas',
         title: t('Sopas', 'Soups'),
+        display: t('Sopitas del día', 'Soups of the day'),
         kind: 'cards',
         items: [
           {
@@ -413,6 +420,7 @@ export const menu: Meal[] = [
       {
         id: 'platos-almuerzo',
         title: t('Platos', 'Plates'),
+        display: t('Platos', 'Plates'),
         kind: 'cards',
         items: [
           {
@@ -459,6 +467,7 @@ export const menu: Meal[] = [
       {
         id: 'ensaladas',
         title: t('Ensaladas', 'Salads'),
+        display: t('Algo fresquecito', 'Something fresh'),
         kind: 'cards',
         items: [
           {
@@ -508,6 +517,7 @@ export const menu: Meal[] = [
       {
         id: 'creaciones-almuerzo',
         title: t('Creaciones', 'Creations'),
+        display: t('A tu manera', 'Your way'),
         kind: 'cards',
         items: [
           {
@@ -628,8 +638,10 @@ export const menu: Meal[] = [
 export const drinks = {
   id: 'bebidas',
   title: t('Bebidas', 'Drinks'),
+  display: t('Pa’ tomar', 'Something to sip'),
   hot: {
-    title: t('Bebidas calientes', 'Hot drinks'),
+    title: t('Cafecito', 'Cafecito'),
+    label: t('Bebidas calientes', 'Hot drinks'),
     sizes: ['4oz', '8oz', '12oz'],
     rows: [
       { name: t('Espresso', 'Espresso'), sizes: ['4oz'] },
@@ -645,7 +657,8 @@ export const drinks = {
     ],
   },
   cold: {
-    title: t('Bebidas frías', 'Cold drinks'),
+    title: t('Bien frías', 'Ice cold'),
+    label: t('Bebidas frías', 'Cold drinks'),
     sizes: ['12oz'],
     rows: [
       { name: t('Iced latte', 'Iced latte'), sizes: ['12oz'] },

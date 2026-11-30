@@ -33,23 +33,17 @@ const { lang, groups } = Astro.props;
     position: sticky;
     top: 0;
     z-index: 20;
-    padding: 8px 0 6px;
-  }
-  .island {
-    border-radius: 26px;
-    padding: 5px;
-    background: rgba(255, 252, 245, 0.78);
-    -webkit-backdrop-filter: saturate(1.4) blur(16px);
-    backdrop-filter: saturate(1.4) blur(16px);
-    box-shadow: inset 0 0 0 1px var(--hair), var(--shadow-float);
+    background: var(--paper);
+    border-bottom: var(--line) solid var(--ink);
+    padding: 8px 0 0;
   }
   .meals {
     position: relative;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
+    border: var(--line) solid var(--ink);
     border-radius: 999px;
-    background: rgba(22, 48, 31, 0.05);
     padding: 3px;
   }
   .meals a {
@@ -60,12 +54,14 @@ const { lang, groups } = Astro.props;
     place-items: center;
     border-radius: 999px;
     text-decoration: none;
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--ink-3);
-    transition: color 0.45s var(--ease-spring);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 100;
+    font-size: 0.98rem;
+    color: var(--ink);
+    transition: color 0.4s var(--ease-spring);
   }
-  .meals a.active { color: var(--cream); }
+  .meals a.active { color: var(--paper); }
   .thumb {
     position: absolute;
     z-index: 0;
@@ -75,19 +71,16 @@ const { lang, groups } = Astro.props;
     width: calc((100% - 6px) / var(--n, 3));
     border-radius: 999px;
     background: var(--ink);
-    box-shadow: 0 6px 14px -6px rgba(22, 48, 31, 0.6);
     transform: translateX(calc(var(--i, 0) * 100%));
-    transition: transform 0.55s var(--ease-spring);
+    transition: transform 0.5s var(--ease-spring);
   }
   .chips {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 6px 2px 1px;
+    padding: 6px 0 6px;
     scroll-padding-inline: 8px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent);
   }
   .chips::-webkit-scrollbar { display: none; }
   .chips[hidden] { display: none; }
@@ -96,15 +89,18 @@ const { lang, groups } = Astro.props;
     min-height: 34px;
     display: inline-grid;
     place-items: center;
-    padding: 0 14px;
+    padding: 0 12px;
     border-radius: 999px;
     text-decoration: none;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ink-2);
-    transition: background 0.4s var(--ease-spring), color 0.4s var(--ease-spring);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    transition: background 0.35s var(--ease-spring), color 0.35s var(--ease-spring);
   }
-  .chips a.active { background: var(--coral-soft); color: #8a3418; }
+  .chips a.active { background: var(--coral); color: #2a0e04; }
 
   @media (min-width: 768px) {
     .island { max-width: 720px; margin-inline: auto; }

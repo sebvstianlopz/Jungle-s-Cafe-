@@ -5,124 +5,107 @@ import { site, ui } from '../data/site';
 import { waLink } from '../lib/whatsapp';
 import Icon from './Icon.astro';
 import OpenBadge from './OpenBadge.astro';
-import mural from '../assets/brand/mural.jpg';
-import fern from '../assets/brand/fern.png';
+import monkey from '../assets/brand/monkey.png';
 import logo from '../assets/brand/logo.png';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const a = site.address;
+const openWords = ui.openDaily[lang].replace(/[¡!]/g, '').split(' ');
+// "Abierto todos los días" -> ["Abierto", "todos los", "días"]
+const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[openWords.length - 1]];
 ---
 <section class="visit" id="visitanos" aria-labelledby="visit-title">
-  <Image src={fern} alt="" width={460} quality={60} class="fern" loading="lazy" />
   <div class="wrap">
+    <span class="eyebrow reveal">{ui.visitTitle[lang]} · Trujillo Alto</span>
+    <div class="headline reveal">
+      <h2 id="visit-title" class="display open">
+        <span class="sr-only">{ui.openDaily[lang]}</span>
+        <span aria-hidden="true">
+          <span class="ln">{lang === 'es' ? '¡' : ''}{openLines[0]}</span>
+          <span class="ln">{openLines[1]}</span>
+          <span class="ln">{openLines[2]}<span class="dot">!</span></span>
+        </span>
+      </h2>
+      <Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 200px, 34vw" class="monkey" loading="lazy" />
+    </div>
+
+    <div class="board box reveal">
+      <div class="col">
+        <p class="col-title"><span>{ui.hours[lang]}</span><OpenBadge lang={lang} /></p>
+        <dl class="hours">
+          {site.hours.map((h) => (
+            <div><dt>{h.days[lang]}</dt><dd class="mono">{h.label[lang]}<small>{h.kitchenLabel[lang]}</small></dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="col">
+        <p class="col-title"><span>{ui.address[lang]}</span></p>
+        <p class="addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</p>
+        <a class="link" href={a.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} /> {ui.directions[lang]} <Icon name="arrow" size={14} /></a>
+      </div>
+      <div class="col">
+        <p class="col-title"><span>{ui.follow[lang]}</span></p>
+        <a class="link" href={waLink(lang, 'general')} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} /> WhatsApp</a>
+        <a class="link" href={site.phoneHref}><Icon name="phone" size={16} /> {site.phone}</a>
+        <a class="link" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener"><Icon name="instagram" size={16} /> @{site.instagram}</a>
+      </div>
+    </div>
+
     <p class="slogan reveal">{site.slogan[lang]}</p>
 
-    <div class="panel reveal">
-      <figure class="v-arch" aria-hidden="true">
-        <Image src={mural} alt="" widths={[300, 480]} sizes="(min-width: 900px) 320px, 60vw" quality={72} loading="lazy" />
-      </figure>
-
-      <div class="v-body">
-        <h2 id="visit-title" class="v-title">{ui.visitTitle[lang]}</h2>
-        <p class="v-sub">{ui.visitSub[lang]}</p>
-
-        <div class="v-block">
-          <p class="mini"><Icon name="pin" size={14} /> {ui.address[lang]}</p>
-          <p class="addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</p>
-        </div>
-
-        <div class="v-block">
-          <p class="mini row"><span><Icon name="clock" size={14} /> {ui.hours[lang]}</span><OpenBadge lang={lang} /></p>
-          <dl class="hours">
-            {site.hours.map((h) => (
-              <div><dt>{h.days[lang]}</dt><dd>{h.label[lang]}<small>{h.kitchenLabel[lang]}</small></dd></div>
-            ))}
-          </dl>
-        </div>
-
-        <div class="v-ctas" data-visit-cta>
-          <a class="btn-primary" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
-            <span>{ui.reserveTable[lang]}</span>
-            <span class="btn-ico"><Icon name="whatsapp" size={18} /></span>
-          </a>
-          <a class="btn-ghost" href={a.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} /> {ui.directions[lang]}</a>
-        </div>
-
-        <div class="contacts">
-          <a href={waLink(lang, 'general')} target="_blank" rel="noopener"><span class="ico wa"><Icon name="whatsapp" size={16} /></span>WhatsApp</a>
-          <a href={site.phoneHref}><span class="ico"><Icon name="phone" size={16} /></span>{site.phone}</a>
-          <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener"><span class="ico"><Icon name="instagram" size={16} /></span>@{site.instagram}</a>
-        </div>
-      </div>
+    <div class="final" data-visit-cta>
+      <a class="btn btn-solid" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
+        <span>{ui.reserveTable[lang]}</span>
+        <span class="btn-ico"><Icon name="whatsapp" size={20} /></span>
+      </a>
     </div>
   </div>
 </section>
 
 <footer class="foot">
   <div class="wrap">
-    <Image src={logo} alt={site.name} width={120} densities={[1, 2]} class="flogo" loading="lazy" />
+    <Image src={logo} alt={site.name} width={110} densities={[1, 2]} class="flogo" loading="lazy" />
     <div class="warnings">{site.warnings.map((w) => <p>{w[lang]}</p>)}</div>
-    <p class="copy">© {new Date().getFullYear()} {site.name} · {a.street}, {a.city}, Puerto Rico</p>
+    <p class="copy mono">© {new Date().getFullYear()} {site.name} · {a.street}, {a.city}, Puerto Rico</p>
   </div>
 </footer>
 
 <style>
-  .visit { position: relative; margin-top: 64px; padding: 56px 0 48px; background: var(--cream-2); overflow: hidden; isolation: isolate; }
-  .fern { position: absolute; z-index: -1; right: -120px; top: -40px; width: 380px; opacity: 0.12; pointer-events: none; }
-  .slogan {
-    font-family: var(--font-display); font-style: italic; font-weight: 400;
-    font-size: clamp(1.5rem, 6.4vw, 2.5rem); line-height: 1.2; color: var(--ink);
-    text-align: center; max-width: 22ch; margin: 0 auto 36px; text-wrap: balance;
-  }
-  .panel { display: grid; gap: 24px; }
-  .v-arch { margin: 0 auto; width: min(44vw, 200px); aspect-ratio: 3 / 4; padding: 6px; border-radius: 999px 999px 26px 26px; background: rgba(22, 48, 31, 0.05); box-shadow: inset 0 0 0 1px var(--hair); }
-  .v-arch :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border-radius: 999px 999px 20px 20px; box-shadow: var(--shadow-soft); }
-  .v-title { font-size: clamp(2.2rem, 10vw, 3.4rem); font-weight: 400; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
-  .v-sub { margin-top: 8px; color: var(--ink-3); }
-  .v-block { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--hair-2); }
-  .mini { display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--leaf); margin: 0 0 8px; }
-  .mini.row { display: flex; justify-content: space-between; width: 100%; }
-  .mini.row > span { display: inline-flex; align-items: center; gap: 6px; }
-  .addr { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.3; color: var(--ink); }
-  .hours { margin: 0; display: grid; gap: 8px; }
+  .visit { margin-top: 88px; padding-top: 34px; border-top: var(--line) solid var(--ink); }
+  .headline { position: relative; margin-top: 12px; }
+  .open { font-size: clamp(3rem, 15vw, 9rem); text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+  .open .ln { display: block; }
+  .monkey { position: absolute; right: -4px; bottom: -14px; width: 30vw; max-width: 200px; height: auto; rotate: 10deg; animation: swing 5s var(--ease-out) infinite alternate; transform-origin: 70% 0; pointer-events: none; }
+  @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+  .board { display: grid; margin-top: 28px; }
+  .col { padding: 18px; display: grid; gap: 8px; align-content: start; }
+  .col + .col { border-top: var(--line) solid var(--ink); }
+  .col-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.45rem; text-transform: uppercase; letter-spacing: -0.01em; }
+  .hours { margin: 0; display: grid; gap: 10px; }
   .hours div { display: flex; justify-content: space-between; gap: 12px; }
-  .hours dt { font-weight: 700; color: var(--ink); font-size: 0.92rem; }
-  .hours dd { margin: 0; text-align: right; font-size: 0.92rem; }
-  .hours small { display: block; color: var(--ink-3); font-size: 0.76rem; }
+  .hours dt { font-weight: 700; }
+  .hours dd { margin: 0; text-align: right; font-size: 0.84rem; }
+  .hours small { display: block; color: var(--ink-soft); font-size: 0.72rem; }
+  .addr { font-family: var(--font-display); font-weight: 700; font-variation-settings: 'SOFT' 100; font-size: 1.35rem; line-height: 1.25; }
+  .link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 700; text-decoration: none; color: var(--ink); }
+  .link:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-  .v-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-  .btn-primary {
-    flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 54px; padding: 6px 6px 6px 22px; border-radius: 999px;
-    background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 700;
-    box-shadow: var(--shadow-float); transition: transform 0.5s var(--ease-spring);
-  }
-  .btn-primary:active { transform: scale(0.98); }
-  .btn-ico { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; background: #25d366; color: #0b2e17; transition: transform 0.5s var(--ease-spring); }
-  .btn-primary:hover .btn-ico { transform: translate(2px, -1px) scale(1.05); }
-  .btn-ghost {
-    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 48px; padding: 0 18px; border-radius: 999px; text-decoration: none;
-    color: var(--ink); font-weight: 700; font-size: 0.9rem; background: rgba(255, 252, 245, 0.7); box-shadow: inset 0 0 0 1px var(--hair-2);
-  }
-  .contacts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 18px; }
-  .contacts a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
-  .ico { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; background: var(--sage-2); color: var(--leaf); }
-  .ico.wa { background: #25d366; color: #0b2e17; }
+  .slogan { margin: 40px auto 0; max-width: 20ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 100; font-size: clamp(1.6rem, 7vw, 2.8rem); line-height: 1.15; text-wrap: balance; }
+  .final { display: flex; justify-content: center; margin-top: 26px; }
+  .final .btn { width: 100%; max-width: 420px; }
 
-  .foot { padding: 28px 0 calc(96px + env(safe-area-inset-bottom)); background: var(--cream-2); border-top: 1px solid var(--hair); }
-  .flogo { width: 110px; height: auto; opacity: 0.9; }
-  .warnings { margin-top: 16px; display: grid; gap: 8px; font-size: 0.74rem; line-height: 1.55; color: var(--ink-3); max-width: 72ch; }
-  .copy { margin-top: 16px; font-size: 0.72rem; letter-spacing: 0.04em; color: var(--ink-3); }
+  .foot { margin-top: 56px; padding: 26px 0 calc(100px + env(safe-area-inset-bottom)); border-top: var(--line) solid var(--ink); }
+  .flogo { width: 104px; height: auto; }
+  .warnings { margin-top: 14px; display: grid; gap: 8px; font-size: 0.74rem; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
+  .copy { margin-top: 14px; font-size: 0.68rem; color: var(--ink-soft); }
 
-  @media (min-width: 768px) {
-    .btn-primary { flex: 0 0 auto; gap: 18px; }
-    .btn-ghost { flex: 0 0 auto; min-height: 54px; }
-  }
   @media (min-width: 900px) {
-    .visit { padding: 88px 0 72px; }
-    .panel { grid-template-columns: 320px 1fr; gap: 64px; align-items: center; max-width: 980px; margin-inline: auto; }
-    .v-arch { width: 320px; }
+    .visit { margin-top: 140px; padding-top: 48px; }
+    .board { grid-template-columns: repeat(3, 1fr); }
+    .col { padding: 26px 28px; }
+    .col + .col { border-top: 0; border-left: var(--line) solid var(--ink); }
+    .monkey { right: 4%; bottom: auto; top: -10px; }
   }
 </style>

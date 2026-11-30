@@ -11,6 +11,11 @@ Its one job: show off the variety of dishes and get people to **visit or reserve
 - Floating WhatsApp button (hidden while a reserve button is already on screen)
 - Static site built with [Astro](https://astro.build): no database, nothing to log into
 
+**Look — “Jungle Poster”:** a two-ink print style (cream paper, jungle-green ink, coral spot ink),
+giant retro serif headlines (Fraunces Black, soft), DM Mono for prices and labels, dotted leaders,
+outlined boxes, reversed green blocks, round photo cut-outs and the logo’s monkey as mascot.
+Headings speak playful boricua (“Pa’ empezar el día”, “Cafecito”); dish names stay as on the menu.
+
 ## Run it
 
 ```bash
@@ -44,4 +49,4 @@ node scripts/check-menu.mjs menu.txt
 
 ## Design notes
 
-See `docs/superpowers/specs/2026-11-30-visit-and-reserve-refocus-design.md` (current) and `docs/superpowers/specs/2026-11-30-digital-menu-design.md` (first version).
+See `docs/superpowers/specs/2026-11-30-jungle-poster-design.md` (current look), `docs/superpowers/specs/2026-11-30-visit-and-reserve-refocus-design.md` (structure) and `docs/superpowers/specs/2026-11-30-digital-menu-design.md` (first version).

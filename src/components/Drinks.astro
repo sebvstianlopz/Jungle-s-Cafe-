@@ -12,121 +12,106 @@ const tables = [
   { id: 'frias', data: drinks.cold },
 ];
 ---
-<section class="meal" id="bebidas-meal" aria-labelledby="bebidas-title">
+<section class="meal" id="bebidas-meal" data-meal="bebidas-meal" aria-labelledby="bebidas-title">
   <header class="meal-head wrap reveal">
-    <h2 id="bebidas-title" class="meal-title">{drinks.title[lang]}</h2>
-    <p class="ask"><Icon name="leaf" size={14} /> {drinks.askPrices[lang]}</p>
+    <span class="eyebrow">{drinks.title[lang]}</span>
+    <h2 id="bebidas-title" class="display meal-title">{drinks.display[lang]}<span class="dot">.</span></h2>
+    <p class="ask mono">{drinks.askPrices[lang]}</p>
   </header>
 
   <div class="wrap drinks-grid">
     {tables.map(({ id, data }) => (
-      <section class="sec" id={id} data-meal="bebidas" aria-labelledby={`${id}-t`}>
-        <div class="bezel reveal">
-          <div class="core pad">
-            <div class="table-head">
-              <h3 id={`${id}-t`} class="sec-title">{data.title[lang]}</h3>
-              {data.sizes.length > 1 && (
-                <span class="cols" aria-hidden="true">{data.sizes.map((s) => <span>{s}</span>)}</span>
-              )}
-            </div>
-            <ul class="drink-rows">
-              {data.rows.map((r) => (
-                <li>
-                  <span class="dname">
-                    {r.name[lang]}
-                    {'fav' in r && r.fav && <span class="fav" title={ui.favorite[lang]}><Icon name="star" size={12} /></span>}
-                  </span>
-                  <span class="cols">
-                    {data.sizes.length > 1
-                      ? data.sizes.map((s) => (r.sizes.includes(s) ? <span class="oz">{s}</span> : <span class="na" aria-hidden="true">—</span>))
-                      : <span class="oz">{r.sizes[0]}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {id === 'calientes' && (
-              <div class="milks">
-                <p class="mini-title">{drinks.milks.title[lang]}</p>
-                <p>{drinks.milks.text[lang]} <em>{drinks.milks.note[lang]}</em></p>
-              </div>
-            )}
+      <section class="sec box pad" id={id} data-meal="bebidas-meal" aria-labelledby={`${id}-t`}>
+        <div class="table-head">
+          <div>
+            <span class="eyebrow">{data.label[lang]}</span>
+            <h3 id={`${id}-t`} class="sec-title">{data.title[lang]}</h3>
           </div>
+          {data.sizes.length > 1 && <span class="cols mono" aria-hidden="true">{data.sizes.map((s) => <span>{s}</span>)}</span>}
         </div>
+        <ul class="rows">
+          {data.rows.map((r) => (
+            <li>
+              <span class="dname">
+                {'fav' in r && r.fav && <span class="star" title={ui.favorite[lang]}><Icon name="star" size={11} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
+                {r.name[lang]}
+              </span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="cols mono">
+                {data.sizes.length > 1
+                  ? data.sizes.map((s) => (r.sizes.includes(s) ? <span>{s}</span> : <span class="na" aria-hidden="true">·</span>))
+                  : <span>{r.sizes[0]}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {id === 'calientes' && (
+          <p class="note"><strong>{drinks.milks.title[lang]}:</strong> {drinks.milks.text[lang]} <em>{drinks.milks.note[lang]}</em></p>
+        )}
       </section>
     ))}
 
-    <div class="bezel reveal">
-      <div class="core pad">
-        <div class="table-head">
-          <h3 class="sec-title">{drinks.flavors.title[lang]}</h3>
-          <span class="price">+{money(drinks.flavors.price)}</span>
-        </div>
-        <ul class="pills">
-          {drinks.flavors.list.map((f) => <li>{tr(f, lang)}</li>)}
-        </ul>
+    <div class="extras reverse pad reveal">
+      <div class="table-head">
+        <h3 class="extras-title">{drinks.flavors.title[lang]}:</h3>
+        <span class="price">+{money(drinks.flavors.price)}</span>
       </div>
+      <p class="flavors">{drinks.flavors.list.map((f) => tr(f, lang)).join(' · ')}</p>
     </div>
 
-    <section class="sec" id="batidas" data-meal="bebidas" aria-labelledby="batidas-t">
-      <div class="bezel reveal">
-        <div class="core pad">
-          <div class="table-head">
-            <h3 id="batidas-t" class="sec-title">{drinks.shakes.title[lang]}</h3>
-            <span class="oz">{drinks.shakes.size}</span>
-          </div>
-          <p class="mini-title">{drinks.shakes.fruitsTitle[lang]}</p>
-          <ul class="pills">
-            {drinks.shakes.fruits.map((f) => <li>{f[lang]}</li>)}
-          </ul>
-          <ul class="specials">
-            {drinks.shakes.specials.map((s) => (
-              <li><span class="dname">{s.name[lang]}</span>{'desc' in s && s.desc && <span class="sdesc">{s.desc[lang]}</span>}</li>
-            ))}
-          </ul>
-          <p class="sweet">{drinks.shakes.sweeteners[lang]}</p>
+    <section class="sec box pad" id="batidas" data-meal="bebidas-meal" aria-labelledby="batidas-t">
+      <div class="table-head">
+        <div>
+          <span class="eyebrow">{drinks.shakes.size}</span>
+          <h3 id="batidas-t" class="sec-title">{drinks.shakes.title[lang]}</h3>
         </div>
       </div>
+      <p class="mini">{drinks.shakes.fruitsTitle[lang]}</p>
+      <p class="list">{drinks.shakes.fruits.map((f) => f[lang]).join(' · ')}</p>
+      <ul class="rows specials">
+        {drinks.shakes.specials.map((s) => (
+          <li><span class="dname">{s.name[lang]}</span>{'desc' in s && s.desc && <span class="sdesc">{s.desc[lang]}</span>}</li>
+        ))}
+      </ul>
+      <p class="note">{drinks.shakes.sweeteners[lang]}</p>
     </section>
 
-    <section class="sec" id="jugos" data-meal="bebidas" aria-labelledby="jugos-t">
-      <div class="bezel reveal">
-        <div class="core pad juices">
-          <h3 id="jugos-t" class="sec-title">{drinks.juices.title[lang]}</h3>
-          <ul class="pills big">
-            {drinks.juices.list.map((j) => <li>{j[lang]}</li>)}
-          </ul>
-        </div>
-      </div>
+    <section class="sec box-dashed pad" id="jugos" data-meal="bebidas-meal" aria-labelledby="jugos-t">
+      <h3 id="jugos-t" class="sec-title">{drinks.juices.title[lang]}</h3>
+      <ul class="juices">
+        {drinks.juices.list.map((j) => <li>{j[lang]}</li>)}
+      </ul>
     </section>
   </div>
 </section>
 
 <style>
-  .ask { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.85rem; color: var(--ink-3); font-style: italic; }
-  .drinks-grid { display: grid; gap: 14px; }
-  .pad { padding: 18px; }
-  .table-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  .sec-title { font-size: 1.35rem; }
-  .cols { display: grid; grid-template-columns: repeat(3, 42px); justify-items: end; gap: 4px; }
-  .table-head .cols { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; color: var(--ink-3); }
-  .drink-rows { list-style: none; padding: 0; margin: 0; }
-  .drink-rows li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--hair-2); }
-  .dname { color: var(--ink); font-weight: 600; font-size: 0.93rem; display: inline-flex; align-items: center; gap: 6px; }
-  .fav { color: var(--coral); display: inline-flex; }
-  .oz { font-size: 0.72rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: var(--sage-2); color: var(--leaf); letter-spacing: 0.04em; }
-  .na { color: var(--hair-2); }
-  .milks { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--cream); font-size: 0.86rem; }
-  .milks em { color: var(--ink-3); }
-  .mini-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--leaf); margin: 4px 0 6px; }
-  .pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 7px; }
-  .pills li { padding: 6px 12px; border-radius: 999px; background: var(--cream); box-shadow: inset 0 0 0 1px var(--hair); font-size: 0.84rem; color: var(--ink); font-weight: 500; }
-  .pills.big li { font-size: 0.95rem; padding: 8px 14px; background: var(--coral-soft); box-shadow: none; color: #6f2a13; font-weight: 600; }
-  .specials { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
-  .specials li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--sage-2); }
-  .sdesc { font-size: 0.84rem; color: var(--ink-2); }
-  .sweet { margin-top: 12px; font-size: 0.84rem; color: var(--ink-3); font-style: italic; }
+  .ask { margin-top: 10px; font-size: 0.78rem; color: var(--ink-soft); }
+  .drinks-grid { display: grid; gap: 16px; margin-top: 22px; }
+  .pad { padding: 18px 18px 20px; }
+  .table-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .sec-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.7rem; letter-spacing: -0.02em; margin-top: 2px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 36px); justify-items: end; font-size: 0.72rem; }
+  .table-head .cols { color: var(--ink-soft); }
+  .rows { list-style: none; padding: 0; margin: 0; }
+  .rows li { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .dname { font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+  .na { color: var(--rule); }
+  .note { margin-top: 12px; font-size: 0.82rem; color: var(--ink-soft); }
+  .note strong { color: var(--ink); }
+  .extras { border-radius: var(--r-box); }
+  .extras-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.5rem; text-transform: uppercase; }
+  .flavors { font-size: 0.92rem; line-height: 1.7; }
+  .mini { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+  .list { margin-top: 4px; font-weight: 700; }
+  .specials { margin-top: 12px; }
+  .specials li { flex-direction: column; gap: 2px; }
+  .sdesc { font-size: 0.84rem; color: var(--ink-soft); }
+  .juices { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .juices li { padding: 7px 14px; border-radius: 999px; background: var(--coral); color: #2a0e04; font-weight: 700; font-size: 0.92rem; }
 
   @media (min-width: 768px) {
     .drinks-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    .pad { padding: 24px 26px 26px; }
   }
 </style>

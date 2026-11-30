@@ -1,185 +1,141 @@
 ---
 import { Image } from 'astro:assets';
 import type { Lang } from '../data/types';
-import { site, signature, ui } from '../data/site';
+import { site, ui } from '../data/site';
 import { dishImage } from '../lib/images';
-import { findItem } from '../lib/menu';
 import { waLink } from '../lib/whatsapp';
 import Icon from './Icon.astro';
 import OpenBadge from './OpenBadge.astro';
 import logo from '../assets/brand/logo.png';
-import mural from '../assets/brand/mural.jpg';
-import monstera from '../assets/brand/monstera.png';
+import monkey from '../assets/brand/monkey.png';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const strip = signature.map((s) => ({ id: s.id, img: dishImage(findItem(s.id).image)!, name: findItem(s.id).name[lang] }));
+const lines = site.hero.lines[lang];
 const fmt = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
-  const h12 = h % 12 || 12;
-  return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
 };
-const hoursLine = site.hours.map((h) => `${h.short[lang]} ${fmt(h.open)}–${fmt(h.close)}`).join(' · ');
+const hoursLine = site.hours.map((h) => `${h.short[lang]} ${fmt(h.open)}–${fmt(h.close)}`).join('  ·  ');
+const plateA = dishImage('berry-tropical')!;
+const plateB = dishImage('huevos-turcos')!;
 ---
 <header class="hero">
-  <Image src={monstera} alt="" width={380} quality={60} class="leaf" loading="eager" fetchpriority="low" decoding="async" />
-
   <div class="wrap">
     <div class="topbar">
-      <Image src={logo} alt={site.name} widths={[150, 300, 450]} sizes="150px" class="logo" loading="eager" fetchpriority="high" />
+      <Image src={logo} alt={site.name} widths={[120, 240, 360]} sizes="(min-width: 768px) 140px, 104px" class="logo" loading="eager" fetchpriority="high" />
       <nav class="lang" aria-label={ui.langSwitch[lang]}>
         <a href="/" hreflang="es" lang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
         <a href="/en/" hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
       </nav>
     </div>
 
-    <div class="intro">
+    <div class="grid">
       <div class="copy">
         <div class="meta">
           <span class="eyebrow">{site.hero.eyebrow[lang]}</span>
           <OpenBadge lang={lang} />
         </div>
-        <h1 class="title">{site.hero.title[lang]}</h1>
+
+        <h1 class="display title">
+          <span class="sr-only">{site.hero.title[lang]}</span>
+          <span aria-hidden="true">
+            {lines.map((l, i) => (
+              <span class="line">{l}{i === lines.length - 1 && <span class="dot">.</span>}</span>
+            ))}
+          </span>
+        </h1>
+
         <p class="sub">{site.hero.sub[lang]}</p>
 
         <div class="ctas" data-hero-cta>
-          <a class="btn-primary" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
+          <a class="btn btn-solid" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
             <span>{ui.reserve[lang]}</span>
-            <span class="btn-ico wa"><Icon name="whatsapp" size={18} /></span>
+            <span class="btn-ico"><Icon name="whatsapp" size={20} /></span>
           </a>
-          <a class="btn-ghost" href={site.address.mapsUrl} target="_blank" rel="noopener">
-            <Icon name="pin" size={16} />
-            <span>{ui.directions[lang]}</span>
+          <a class="btn btn-line" href={site.address.mapsUrl} target="_blank" rel="noopener">
+            <Icon name="pin" size={17} /><span>{ui.directions[lang]}</span>
           </a>
         </div>
-        <p class="hours-line"><Icon name="clock" size={14} /> {hoursLine}</p>
+        <p class="hours mono"><Icon name="clock" size={14} /> {hoursLine}</p>
       </div>
 
-      <figure class="arch" aria-hidden="true">
-        <Image src={mural} alt="" widths={[260, 400, 560]} sizes="300px" quality={72} loading="lazy" />
-      </figure>
+      <div class="plates" aria-hidden="true">
+        <div class="cutout plate a">
+          <Image src={plateA} alt="" widths={[260, 420, 640]} sizes="(min-width: 900px) 360px, 52vw" quality={72} loading="eager" />
+        </div>
+        <div class="cutout plate b">
+          <Image src={plateB} alt="" widths={[200, 320, 480]} sizes="(min-width: 900px) 240px, 38vw" quality={70} loading="eager" />
+        </div>
+        <span class="sticker"><span>{lang === 'es' ? 'Hecho' : 'Made'}</span><span>{lang === 'es' ? 'en casa' : 'in house'}</span><Icon name="star" size={14} /></span>
+        <Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 170px, 30vw" class="monkey" loading="eager" />
+      </div>
     </div>
-  </div>
-
-  <div class="strip" aria-label={ui.ourDishes[lang]}>
-    <ul class="track">
-      {[0, 1].map((copy) =>
-        strip.map((s, i) => (
-          <li aria-hidden={copy === 1 ? 'true' : undefined}>
-            <a href={`#dish-${s.id}`} tabindex={copy === 1 ? -1 : undefined} class="tile">
-              <Image src={s.img} alt="" widths={[200, 320]} sizes="(min-width: 768px) 190px, 150px" quality={62} loading="eager" fetchpriority={i < 3 && copy === 0 ? 'auto' : 'low'} decoding="async" />
-              <span class="tile-name">{s.name}</span>
-            </a>
-          </li>
-        )),
-      )}
-    </ul>
   </div>
 </header>
 
 <style>
-  .hero { position: relative; padding: 12px 0 8px; overflow: hidden; isolation: isolate; }
-  .leaf {
-    position: absolute; z-index: -1; pointer-events: none;
-    width: 300px; top: -90px; right: -110px; opacity: 0.13;
-    rotate: -30deg;
-    animation: sway 10s var(--ease-out) infinite alternate;
-  }
-  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
-
+  .hero { position: relative; padding: 14px 0 0; overflow-x: clip; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .logo { width: 118px; height: auto; }
-  .lang { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255, 252, 245, 0.75); box-shadow: inset 0 0 0 1px var(--hair); }
+  .logo { width: 104px; height: auto; }
+  .lang { display: inline-flex; padding: 3px; border-radius: 999px; border: var(--line) solid var(--ink); }
   .lang a {
     min-width: 44px; min-height: 36px; display: grid; place-items: center;
     border-radius: 999px; text-decoration: none;
-    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; color: var(--ink-3);
-    transition: background 0.4s var(--ease-spring), color 0.4s var(--ease-spring);
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; color: var(--ink);
+    transition: background 0.35s var(--ease-spring), color 0.35s var(--ease-spring);
   }
-  .lang a[aria-current='page'] { background: var(--ink); color: var(--cream); }
+  .lang a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
-  .intro { display: grid; gap: 24px; margin-top: 18px; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .grid { display: grid; gap: 8px; margin-top: 18px; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
   .title {
     margin-top: 14px;
-    font-size: clamp(2.1rem, 9.4vw, 3.9rem);
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
-    text-wrap: balance;
+    font-size: clamp(3rem, 14.6vw, 8.2rem);
+    /* two-ink print offset */
+    text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38);
   }
-  .sub { margin-top: 12px; font-size: 0.98rem; color: var(--ink-2); max-width: 44ch; text-wrap: pretty; }
+  .title .line { display: block; }
+  .sub { margin-top: 16px; font-size: 1rem; line-height: 1.5; max-width: 40ch; color: var(--ink); font-weight: 500; }
 
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-  .btn-primary {
-    flex: 1 1 100%;
-    display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 54px; padding: 6px 6px 6px 22px;
-    border-radius: 999px; background: var(--ink); color: var(--cream);
-    text-decoration: none; font-weight: 700; font-size: 0.98rem;
-    box-shadow: var(--shadow-float);
-    transition: transform 0.5s var(--ease-spring);
-  }
-  .btn-primary:active { transform: scale(0.98); }
-  .btn-ico { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; transition: transform 0.5s var(--ease-spring); }
-  .btn-ico.wa { background: #25d366; color: #0b2e17; }
-  .btn-primary:hover .btn-ico { transform: translate(2px, -1px) scale(1.05); }
-  .btn-ghost {
-    flex: 1 1 auto;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 48px; padding: 0 18px;
-    border-radius: 999px; text-decoration: none;
-    color: var(--ink); font-weight: 700; font-size: 0.9rem;
-    background: rgba(255, 252, 245, 0.6);
-    box-shadow: inset 0 0 0 1px var(--hair-2);
-    transition: background 0.4s var(--ease-spring), transform 0.5s var(--ease-spring);
-  }
-  .btn-ghost:active { transform: scale(0.98); }
-  .btn-ghost:hover { background: var(--paper); }
-  .hours-line { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 0.8rem; color: var(--ink-3); font-weight: 600; }
+  .ctas .btn-solid { flex: 1 1 100%; }
+  .ctas .btn-line { flex: 1 1 auto; min-height: 50px; }
+  .hours { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 0.76rem; color: var(--ink-soft); }
 
-  .arch { display: none; margin: 0; }
-
-  /* Auto-drifting strip of dishes */
-  .strip {
-    margin-top: 24px;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  }
-  .track { display: flex; gap: 12px; width: max-content; list-style: none; margin: 0; padding: 4px 0 8px; animation: drift 70s linear infinite; }
-  .strip:hover .track, .strip:focus-within .track { animation-play-state: paused; }
-  @keyframes drift { to { transform: translateX(calc(-50% - 6px)); } }
-  .tile { position: relative; display: block; width: 150px; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-soft); }
-  .track li:nth-child(odd) .tile { border-radius: 999px 999px 22px 22px; }
-  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .tile-name {
-    position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px;
-    font-size: 0.74rem; font-weight: 700; color: #fffaf0; line-height: 1.25;
-    background: linear-gradient(transparent, rgba(12, 24, 16, 0.72));
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .track { animation: none; }
-    .strip { overflow-x: auto; }
+  /* Plates cluster: round cut-outs, one running off the edge */
+  .plates { position: relative; height: 230px; margin-top: 18px; }
+  .plate { position: absolute; }
+  .plate.a { width: 200px; height: 200px; right: -54px; top: 10px; }
+  .plate.b { width: 140px; height: 140px; right: 148px; top: 70px; }
+  .monkey { position: absolute; width: 112px; height: auto; left: -6px; top: -6px; rotate: -8deg; animation: swing 4.5s var(--ease-out) infinite alternate; transform-origin: 80% 0%; }
+  @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+  .sticker {
+    position: absolute; right: 118px; top: -4px;
+    width: 84px; height: 84px; border-radius: 999px;
+    display: grid; place-content: center; justify-items: center; gap: 1px;
+    background: var(--coral-text); color: var(--paper);
+    font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100;
+    font-size: 0.86rem; line-height: 1; text-transform: uppercase; text-align: center;
+    rotate: -14deg;
+    z-index: 2;
   }
 
   @media (min-width: 768px) {
-    .hero { padding: 22px 0 12px; }
-    .logo { width: 150px; }
-    .btn-primary { flex: 0 0 auto; gap: 18px; }
-    .btn-ghost { flex: 0 0 auto; min-height: 54px; }
-    .tile { width: 190px; }
+    .logo { width: 140px; }
+    .ctas .btn-solid, .ctas .btn-line { flex: 0 0 auto; }
+    .ctas .btn-line { min-height: 54px; }
   }
   @media (min-width: 900px) {
-    .intro { grid-template-columns: 1fr auto; align-items: center; gap: 56px; margin-top: 28px; }
-    .arch {
-      display: block; width: 300px; aspect-ratio: 3 / 4; padding: 6px;
-      border-radius: 999px 999px 28px 28px;
-      background: rgba(22, 48, 31, 0.04); box-shadow: inset 0 0 0 1px var(--hair);
-    }
-    .arch :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border-radius: 999px 999px 22px 22px; box-shadow: var(--shadow-soft); }
-    .leaf { width: 420px; top: -140px; right: auto; left: 38%; }
+    .hero { padding-top: 22px; }
+    .grid { grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 32px; margin-top: 30px; }
+    .title { font-size: clamp(4rem, 6.6vw, 7rem); }
+    .plates { height: 520px; margin-top: 0; }
+    .plate.a { width: 380px; height: 380px; right: -40px; top: 40px; }
+    .plate.b { width: 230px; height: 230px; right: 280px; top: 290px; }
+    .monkey { width: 170px; left: 10px; top: 10px; }
+    .sticker { width: 120px; height: 120px; font-size: 1.15rem; right: 290px; top: 120px; }
+    .sub { font-size: 1.1rem; }
   }
 </style>

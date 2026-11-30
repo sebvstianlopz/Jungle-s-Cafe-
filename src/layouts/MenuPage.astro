@@ -6,6 +6,7 @@ import { menu, drinks } from '../data/menu';
 import { site, ui } from '../data/site';
 import { money } from '../lib/format';
 import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
 import Signature from '../components/Signature.astro';
 import ArtWineCard from '../components/ArtWineCard.astro';
 import MenuNav from '../components/MenuNav.astro';
@@ -14,6 +15,7 @@ import Drinks from '../components/Drinks.astro';
 import Visit from '../components/Visit.astro';
 import WhatsAppFab from '../components/WhatsAppFab.astro';
 import mural from '../assets/brand/mural.jpg';
+import displayFont from '@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2?url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -99,6 +101,7 @@ const jsonLd = {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f0e3" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
     {siteUrl && <link rel="alternate" hreflang="es" href={new URL('/', siteUrl).href} />}
     {siteUrl && <link rel="alternate" hreflang="en" href={new URL('/en/', siteUrl).href} />}
@@ -115,12 +118,13 @@ const jsonLd = {
   <body>
     <a class="skip sr-only" href="#menu">{ui.skip[lang]}</a>
     <Hero lang={lang} />
+    <Ticker lang={lang} />
     <Signature lang={lang} />
     <ArtWineCard lang={lang} />
 
     <div class="menu-intro wrap reveal" id="menu-start">
-      <h2 class="mi-title">{ui.fullMenu[lang]}</h2>
-      <p class="mi-sub">{ui.fullMenuSub[lang]}</p>
+      <h2 class="display mi-title">{ui.menuTitle[lang]}<span class="dot">.</span></h2>
+      <p class="mi-sub mono">{ui.fullMenuSub[lang]}</p>
     </div>
     <div class="menu-zone">
     <MenuNav lang={lang} groups={groups} />
@@ -129,16 +133,17 @@ const jsonLd = {
       {menu.map((meal) => (
         <section class="meal" id={meal.id} aria-labelledby={`${meal.id}-title`}>
           <header class="meal-head wrap reveal">
-            <h2 id={`${meal.id}-title`} class="meal-title">{meal.title[lang]}</h2>
-            {meal.kicker && <span class="kicker-script">{meal.kicker[lang]}</span>}
+            <span class="eyebrow">{meal.title[lang]}{meal.kicker && <> · {meal.kicker[lang]}</>}</span>
+            <h2 id={`${meal.id}-title`} class="display meal-title">{(meal.display ?? meal.title)[lang]}<span class="dot">.</span></h2>
           </header>
 
           {meal.sections.map((sec) => (
-            <section class="sec wrap" id={sec.id} data-meal={meal.id} aria-labelledby={`${sec.id}-t`}>
-              <div class="sec-head">
-                <h3 id={`${sec.id}-t`} class="sec-title">{sec.title[lang]}</h3>
-                <span class="sec-rule" aria-hidden="true"></span>
-              </div>
+            <section class:list={['sec wrap', { 'is-list': sec.kind === 'list' }]} id={sec.id} data-meal={meal.id} aria-labelledby={`${sec.id}-t`}>
+              <div class="sec-box">
+                <div class="sec-head">
+                  <h3 id={`${sec.id}-t`} class="sec-title">{(sec.display ?? sec.title)[lang]}</h3>
+                  {sec.display && sec.display[lang] !== sec.title[lang] && <span class="eyebrow sec-eyebrow">{sec.title[lang]}</span>}
+                </div>
 
               {sec.kind === 'cards' && (
                 <div class="rows">
@@ -149,13 +154,15 @@ const jsonLd = {
               {sec.kind === 'list' && (
                 <ul class="price-list">
                   {sec.rows?.map((r) => (
-                    <li>
+                    <li class="leader-row">
                       <span class="pl-name">{r.name[lang]}</span>
+                      <span class="leader" aria-hidden="true"></span>
                       {r.price !== undefined && <span class="price">{money(r.price)}</span>}
                     </li>
                   ))}
                 </ul>
               )}
+              </div>
             </section>
           ))}
         </section>
@@ -222,45 +229,41 @@ const jsonLd = {
 </html>
 
 <style is:global>
-  .skip:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--cream); border-radius: 999px; z-index: 70; }
+  .skip:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--paper); border-radius: 999px; z-index: 70; }
 
-  .menu-intro { margin-top: 64px; margin-bottom: 4px; }
-  .mi-title { font-size: clamp(2.2rem, 10vw, 3.6rem); font-weight: 400; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
-  .mi-sub { margin-top: 6px; color: var(--ink-3); font-size: 0.95rem; }
+  .menu-intro { margin-top: 72px; margin-bottom: 14px; }
+  .mi-title { font-size: clamp(3.6rem, 22vw, 11rem); text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+  .mi-sub { margin-top: 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; }
 
-  .meal { padding-top: 26px; }
-  .meal + .meal { padding-top: 48px; }
-  .meal-head { position: relative; display: flex; align-items: flex-end; gap: 12px; }
-  .meal-title {
-    font-size: clamp(1.9rem, 8vw, 3rem);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
-    line-height: 1;
-  }
-  .kicker-script { font-family: var(--font-script); color: var(--coral); font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1; transform: rotate(-8deg) translateY(-10px); white-space: nowrap; }
+  .meal { padding-top: 34px; }
+  .meal + .meal { padding-top: 64px; }
+  .meal-head { display: grid; gap: 8px; }
+  .meal-title { font-size: clamp(2.4rem, 11vw, 5rem); }
 
-  .sec { padding-top: 20px; }
-  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 2px; }
-  .sec-title { font-size: 1.4rem; letter-spacing: -0.02em; font-variation-settings: 'opsz' 72, 'SOFT' 50; font-style: italic; font-weight: 400; color: var(--leaf); }
-  .sec-rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--hair-2), transparent); }
+  .sec { padding-top: 22px; }
+  .sec-box { padding: 4px 0 0; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: var(--line) solid var(--ink); }
+  .sec-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.65rem; letter-spacing: -0.02em; text-transform: uppercase; }
+  .sec-eyebrow { color: var(--ink-soft); font-size: 0.66rem; }
 
-  .rows { max-width: 760px; }
+  .rows { display: block; }
+  .rows > .mi:last-child { border-bottom: 0; }
 
-  .price-list { list-style: none; margin: 8px 0 0; padding: 0; max-width: 760px; }
-  .price-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hair); }
-  .pl-name { color: var(--ink); font-size: 0.93rem; font-weight: 500; }
+  .price-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .price-list li { padding: 9px 0; }
+  .pl-name { font-weight: 600; font-size: 0.94rem; }
 
-  .legend { display: flex; align-items: center; gap: 8px; margin-top: 28px; font-size: 0.8rem; color: var(--ink-3); }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 30px; font-size: 0.8rem; color: var(--ink-soft); }
 
   @media (min-width: 768px) {
-    .menu-intro { margin-top: 96px; }
-    .meal { padding-top: 36px; }
-    .meal + .meal { padding-top: 72px; }
+    .menu-intro { margin-top: 120px; }
+    .meal { padding-top: 40px; }
+    .meal + .meal { padding-top: 96px; }
     .sec { padding-top: 32px; }
-    .menu-intro, .meal .wrap, .legend { max-width: calc(820px + 2 * var(--gutter)); }
-    .rows, .price-list { max-width: none; }
-    .price-list { columns: 2; column-gap: 40px; }
-    .price-list li { break-inside: avoid; }
+    .menu-intro, .meal .wrap, .legend { max-width: calc(880px + 2 * var(--gutter)); }
+    /* Menu sections sit in rounded outlined boxes on larger screens */
+    .sec-box { border: var(--line) solid var(--ink); border-radius: var(--r-box); padding: 22px 28px 10px; }
+    .sec.is-list .price-list { columns: 2; column-gap: 40px; }
+    .sec.is-list .price-list li { break-inside: avoid; }
   }
 </style>

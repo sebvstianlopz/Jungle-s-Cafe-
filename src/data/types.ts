@@ -55,6 +55,8 @@ export interface ListRow {
 export interface Section {
   id: string;
   title: L;
+  /** Playful heading shown in the menu (nav keeps `title`) */
+  display?: L;
   kind: 'cards' | 'list';
   intro?: L;
   items?: Item[];
@@ -64,6 +66,8 @@ export interface Section {
 export interface Meal {
   id: string;
   title: L;
+  /** Playful heading shown in the menu (nav keeps `title`) */
+  display?: L;
   kicker?: L;
   sections: Section[];
 }

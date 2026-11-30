@@ -21,6 +21,8 @@ export const site = {
   hero: {
     eyebrow: t('Trujillo Alto · Puerto Rico', 'Trujillo Alto · Puerto Rico'),
     title: t('Brunch con sabor boricua en el corazón de Trujillo Alto', 'Brunch with Boricua soul in the heart of Trujillo Alto'),
+    /** Big stacked poster headline, one entry per line */
+    lines: { es: ['Brunch', 'con sabor', 'boricua'], en: ['Brunch', 'with Boricua', 'soul'] },
     sub: t(
       'Desayunos y almuerzos todo el día, café de especialidad, batidas y jugos naturales.',
       'All-day breakfast and lunch, specialty coffee, smoothies and fresh juices.',
@@ -71,7 +73,20 @@ export const signature: { id: string; teaser: L }[] = [
   { id: 'sopas-del-dia', teaser: t('Calabaza, lentejas o brócoli & queso, hechas en casa.', 'Pumpkin, lentil or broccoli & cheese, made in house.') },
 ];
 
+export const ticker: L[] = [
+  t('Desayunos todo el día', 'All-day breakfast'),
+  t('Almuerzos', 'Lunch'),
+  t('Cafecito', 'Cafecito'),
+  t('Batidas', 'Smoothies'),
+  t('Jugos naturales', 'Fresh juices'),
+  t('Hecho en casa', 'Made in house'),
+  t('Trujillo Alto', 'Trujillo Alto'),
+];
+
 export const ui: Record<string, L> = {
+  menuTitle: t('El menú', 'The menu'),
+  openDaily: t('¡Abierto todos los días!', 'Open every day!'),
+  follow: t('Síguenos', 'Follow us'),
   menu: t('Menú', 'Menu'),
   fullMenu: t('El menú completo', 'The full menu'),
   fullMenuSub: t('Todo se sirve todo el día.', 'Everything is served all day.'),

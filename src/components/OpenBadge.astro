@@ -2,11 +2,11 @@
 import type { Lang } from '../data/types';
 import { site, ui } from '../data/site';
 
-interface Props { lang: Lang; tone?: 'light' | 'paper' }
-const { lang, tone = 'paper' } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const hoursData = JSON.stringify(site.hours.map((h, i) => ({ days: i === 0 ? [1, 2, 3, 4, 5, 6] : [0], open: h.open, close: h.close })));
 ---
-<span class:list={['open-badge', tone]} data-open-badge data-open={ui.openNow[lang]} data-closed={ui.closedNow[lang]} data-hours={hoursData} hidden>
+<span class="open-badge" data-open-badge data-open={ui.openNow[lang]} data-closed={ui.closedNow[lang]} data-hours={hoursData} hidden>
   <span class="dot" aria-hidden="true"></span><span class="txt"></span>
 </span>
 
@@ -15,22 +15,21 @@ const hoursData = JSON.stringify(site.hours.map((h, i) => ({ days: i === 0 ? [1,
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 5px 11px 5px 9px;
+    padding: 4px 11px 4px 9px;
+    border: var(--line) solid currentColor;
     border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    background: var(--sage-2);
-    color: var(--leaf);
     white-space: nowrap;
   }
   .open-badge[hidden] { display: none; }
-  .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 3px rgba(47, 107, 69, 0.18); }
-  .open-badge.is-open .dot { animation: pulse 2.4s var(--ease-out) infinite; }
-  .open-badge.is-closed { background: var(--coral-soft); color: #8a3418; }
-  .open-badge.is-closed .dot { box-shadow: none; }
-  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(47, 107, 69, 0.18); } 50% { box-shadow: 0 0 0 6px rgba(47, 107, 69, 0); } }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+  .open-badge.is-open .dot { background: #2f9e5b; animation: blink 1.8s steps(2, jump-none) infinite; }
+  .open-badge.is-closed .dot { background: var(--coral); }
+  @keyframes blink { 50% { opacity: 0.25; } }
 </style>
 
 <script>
