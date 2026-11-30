@@ -47,6 +47,17 @@ pdftotext -layout menu.pdf menu.txt
 node scripts/check-menu.mjs menu.txt
 ```
 
+## Going live + QR code
+
+1. Pick the permanent address for the menu (it must never change once QR codes are printed).
+2. Set `site` in `astro.config.mjs` to that address, then run `npm run build`.
+3. Upload the contents of `dist/` to that address.
+4. Generate the QR code for that exact address (ask Claude: it makes it in the menu’s green and cream).
+
+To host the menu under a sub-folder or a preview link instead of a domain root, run
+`npm run build:portable`: it rewrites the built pages to use relative links
+(`scripts/make-relative.mjs`).
+
 ## Design notes
 
 See `docs/superpowers/specs/2026-11-30-jungle-poster-design.md` (current look), `docs/superpowers/specs/2026-11-30-visit-and-reserve-refocus-design.md` (structure) and `docs/superpowers/specs/2026-11-30-digital-menu-design.md` (first version).

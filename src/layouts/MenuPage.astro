@@ -206,7 +206,11 @@ const jsonLd = {
           const dlg = document.getElementById(opener.dataset.openSheet || '') as HTMLDialogElement | null;
           if (dlg) {
             dlg.showModal();
-            history.pushState({ sheet: dlg.id }, '');
+            try {
+              history.pushState({ sheet: dlg.id }, '');
+            } catch {
+              /* history may be unavailable in sandboxed previews */
+            }
           }
           return;
         }
@@ -221,7 +225,11 @@ const jsonLd = {
       });
       document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) =>
         d.addEventListener('close', () => {
-          if (history.state?.sheet === d.id) history.back();
+          try {
+            if (history.state?.sheet === d.id) history.back();
+          } catch {
+            /* ignore */
+          }
         }),
       );
     </script>
