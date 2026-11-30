@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../data/types';
+import { ui } from '../data/site';
+import { money } from '../lib/format';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  lang: Lang;
+  img: ImageMetadata;
+  alt: string;
+  name: string;
+  desc?: string;
+  price?: { price: number; from: boolean };
+}
+const { id, lang, img, alt, name, desc, price } = Astro.props;
+---
+<dialog class="sheet" id={`sheet-${id}`} aria-label={name}>
+  <div class="sheet-inner">
+    <span class="grab" aria-hidden="true"></span>
+    <button class="sheet-close" type="button" data-close-sheet aria-label={ui.close[lang]}><Icon name="close" size={18} /></button>
+    <Image src={img} alt={alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 640px, 100vw" loading="lazy" decoding="async" quality={78} class="sheet-img" />
+    <div class="sheet-body">
+      <div class="head">
+        <h3 class="name">{name}</h3>
+        {price && <span class="price">{price.from && <small>{ui.from[lang]} </small>}{money(price.price)}</span>}
+      </div>
+      {desc && <p class="desc">{desc}</p>}
+      <a class="ask" href={waLink(lang, 'dish', name)} target="_blank" rel="noopener">
+        <span class="ask-ico"><Icon name="whatsapp" size={18} /></span>
+        {ui.askDish[lang]}
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .sheet { padding: 0; border: 0; margin: auto auto 0; width: 100%; max-width: 640px; max-height: 92dvh; background: transparent; overflow: visible; }
+  .sheet::backdrop { background: rgba(14, 28, 19, 0.6); }
+  .sheet-inner { position: relative; background: var(--paper); border-radius: 28px 28px 0 0; overflow: hidden auto; max-height: 92dvh; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.4); }
+  .grab { position: absolute; z-index: 2; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); }
+  .sheet-close { position: absolute; z-index: 2; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: rgba(255, 252, 245, 0.92); color: var(--ink); cursor: pointer; }
+  .sheet :global(.sheet-img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .sheet-body { padding: 20px 22px calc(24px + env(safe-area-inset-bottom)); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .name { font-size: 1.55rem; line-height: 1.15; letter-spacing: -0.01em; }
+  .price { font-size: 1.3rem; }
+  .price small { font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .desc { margin-top: 10px; color: var(--ink-2); }
+  .ask { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 18px 4px 4px; border-radius: 999px; background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .ask-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; background: #25d366; color: #0b2e17; }
+  .sheet[open] .sheet-inner { animation: sheet-up 0.55s var(--ease-spring); }
+  .sheet[open]::backdrop { animation: fade 0.4s var(--ease-out); }
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (min-width: 768px) {
+    .sheet { margin: auto; }
+    .sheet-inner { border-radius: 28px; }
+    .sheet[open] .sheet-inner { animation: sheet-pop 0.5s var(--ease-spring); }
+    @keyframes sheet-pop { from { transform: translateY(24px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+</style>

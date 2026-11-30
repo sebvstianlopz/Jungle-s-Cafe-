@@ -1,0 +1,57 @@
+---
+import type { Lang } from '../data/types';
+import { site, ui } from '../data/site';
+
+interface Props { lang: Lang; tone?: 'light' | 'paper' }
+const { lang, tone = 'paper' } = Astro.props;
+const hoursData = JSON.stringify(site.hours.map((h, i) => ({ days: i === 0 ? [1, 2, 3, 4, 5, 6] : [0], open: h.open, close: h.close })));
+---
+<span class:list={['open-badge', tone]} data-open-badge data-open={ui.openNow[lang]} data-closed={ui.closedNow[lang]} data-hours={hoursData} hidden>
+  <span class="dot" aria-hidden="true"></span><span class="txt"></span>
+</span>
+
+<style>
+  .open-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 9px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--sage-2);
+    color: var(--leaf);
+    white-space: nowrap;
+  }
+  .open-badge[hidden] { display: none; }
+  .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 3px rgba(47, 107, 69, 0.18); }
+  .open-badge.is-open .dot { animation: pulse 2.4s var(--ease-out) infinite; }
+  .open-badge.is-closed { background: var(--coral-soft); color: #8a3418; }
+  .open-badge.is-closed .dot { box-shadow: none; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(47, 107, 69, 0.18); } 50% { box-shadow: 0 0 0 6px rgba(47, 107, 69, 0); } }
+</style>
+
+<script>
+  type H = { days: number[]; open: string; close: string };
+  const badges = document.querySelectorAll<HTMLElement>('[data-open-badge]');
+  if (badges.length) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Puerto_Rico', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+      const get = (k: string) => parts.find((p) => p.type === k)?.value || '';
+      const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+      const now = `${get('hour')}:${get('minute')}`;
+      badges.forEach((el) => {
+        const hours: H[] = JSON.parse(el.dataset.hours || '[]');
+        const open = hours.some((h) => h.days.includes(day) && now >= h.open && now < h.close);
+        const txt = el.querySelector('.txt');
+        if (txt) txt.textContent = (open ? el.dataset.open : el.dataset.closed) || '';
+        el.classList.add(open ? 'is-open' : 'is-closed');
+        el.hidden = false;
+      });
+    } catch {
+      /* stay hidden */
+    }
+  }
+</script>

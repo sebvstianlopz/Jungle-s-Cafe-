@@ -1,21 +1,38 @@
 import { t, type L } from './types';
 
+const ADDRESS_QUERY = 'Jungle’s Café, 47 PR-846, Trujillo Alto, PR 00976';
+
 export const site = {
   name: 'Jungle’s Café & Restaurant',
   shortName: 'Jungle’s Café',
   city: 'Trujillo Alto, Puerto Rico',
   phone: '(787) 967-9697',
   phoneHref: 'tel:+17879679697',
+  /** WhatsApp number in international format, digits only */
+  whatsapp: '17879679697',
   instagram: 'jungles_cafe',
-  /** Street address — not on the printed menu yet. Set it here when available; the footer and Google data pick it up. */
-  address: null as null | { street: string; city: string; region: string; postalCode: string; mapsUrl?: string },
+  address: {
+    street: '47 PR-846',
+    city: 'Trujillo Alto',
+    region: 'PR',
+    postalCode: '00976',
+    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS_QUERY)}`,
+  },
+  hero: {
+    eyebrow: t('Trujillo Alto · Puerto Rico', 'Trujillo Alto · Puerto Rico'),
+    title: t('Brunch con sabor boricua en el corazón de Trujillo Alto', 'Brunch with Boricua soul in the heart of Trujillo Alto'),
+    sub: t(
+      'Desayunos y almuerzos todo el día, café de especialidad, batidas y jugos naturales.',
+      'All-day breakfast and lunch, specialty coffee, smoothies and fresh juices.',
+    ),
+  },
   slogan: t(
     '“Aquí se come como en casa, pero sin tener que lavar los platos.”',
     '“Here you eat like at home, without having to do the dishes.”',
   ),
   hours: [
-    { days: t('Lunes a sábado', 'Monday to Saturday'), open: '08:00', close: '16:00', kitchen: '15:30', label: t('8:00 a.m. – 4:00 p.m.', '8:00 a.m. – 4:00 p.m.'), kitchenLabel: t('Cierre de cocina: 3:30 p.m.', 'Kitchen closes 3:30 p.m.') },
-    { days: t('Domingos', 'Sundays'), open: '09:00', close: '15:00', kitchen: '14:30', label: t('9:00 a.m. – 3:00 p.m.', '9:00 a.m. – 3:00 p.m.'), kitchenLabel: t('Cierre de cocina: 2:30 p.m.', 'Kitchen closes 2:30 p.m.') },
+    { days: t('Lunes a sábado', 'Monday to Saturday'), short: t('Lun – Sáb', 'Mon – Sat'), open: '08:00', close: '16:00', label: t('8:00 a.m. – 4:00 p.m.', '8:00 a.m. – 4:00 p.m.'), kitchenLabel: t('Cierre de cocina: 3:30 p.m.', 'Kitchen closes 3:30 p.m.') },
+    { days: t('Domingos', 'Sundays'), short: t('Dom', 'Sun'), open: '09:00', close: '15:00', label: t('9:00 a.m. – 3:00 p.m.', '9:00 a.m. – 3:00 p.m.'), kitchenLabel: t('Cierre de cocina: 2:30 p.m.', 'Kitchen closes 2:30 p.m.') },
   ],
   warnings: [
     t(
@@ -31,33 +48,60 @@ export const site = {
     title: 'Art and Wine',
     kicker: t('Un viernes al mes · 6:00 p.m.', 'One Friday a month · 6:00 p.m.'),
     desc: t(
-      'Pinta, brinda y disfruta una experiencia única. Incluye 3 copas de vino, 2 tapas, 1 postre y todos los materiales.',
+      'Pinta, brinda y disfruta una noche única. Incluye 3 copas de vino, 2 tapas, 1 postre y todos los materiales.',
       'Paint, sip and enjoy a one-of-a-kind evening. Includes 3 glasses of wine, 2 tapas, 1 dessert and all art materials.',
     ),
     price: 45,
-    cta: t('¡Pregunta por nuestra próxima fecha!', 'Ask about our next date!'),
+    cta: t('Reserva tu espacio', 'Save your spot'),
   },
 };
 
+/** Photographed dishes shown in the "Nuestros platos" gallery, in showcase order. */
+export const signature: { id: string; teaser: L }[] = [
+  { id: 'rey-de-jungles', teaser: t('Churrasco a la plancha, papas rústicas, huevos fritos, chimichurri y aguacate.', 'Griddled skirt steak, rustic potatoes, fried eggs, chimichurri and avocado.') },
+  { id: 'gorilla-brunch', teaser: t('Pancakes, waffles o tostadas francesas con huevos, tu proteína y todas nuestras frutas.', 'Pancakes, waffles or French toast with eggs, your protein and all our fruits.') },
+  { id: 'huevos-turcos', teaser: t('Huevos escalfados sobre yogurt griego con aceite de paprika y cayena.', 'Poached eggs on Greek yogurt with paprika–cayenne oil.') },
+  { id: 'berry-tropical', teaser: t('Queso crema casero, mermelada de berries, fresas y blueberries.', 'House cream cheese, berry jam, strawberries and blueberries.') },
+  { id: 'chicken-waffle', teaser: t('Pollo crujiente entre waffles dorados con cremosa salsa de queso.', 'Crispy chicken between golden waffles with creamy cheese sauce.') },
+  { id: 'benedictos', teaser: t('Bagel tostado, huevos escalfados, holandesa y tu proteína favorita.', 'Toasted bagel, poached eggs, hollandaise and your favorite protein.') },
+  { id: 'tostadas-aguacate', teaser: t('Aguacate majado con nuestro pico de gallo casero.', 'Smashed avocado with our house pico de gallo.') },
+  { id: 'jungles-pancakes', teaser: t('Regulares o de calabaza, con guineo, whipped cream y azúcar en polvo.', 'Classic or pumpkin, with banana, whipped cream and powdered sugar.') },
+  { id: 'hippo-burger', teaser: t('Empanado casero de habichuelas o garbanzos, con espinaca y aguacate.', 'House-made bean or chickpea patty with spinach and avocado.') },
+  { id: 'pasta', teaser: t('Escoge tu pasta, tu salsa y tu proteína.', 'Pick your pasta, your sauce and your protein.') },
+  { id: 'sopas-del-dia', teaser: t('Calabaza, lentejas o brócoli & queso, hechas en casa.', 'Pumpkin, lentil or broccoli & cheese, made in house.') },
+];
+
 export const ui: Record<string, L> = {
   menu: t('Menú', 'Menu'),
-  callOrder: t('¡Llama y ordena!', 'Call & order'),
-  call: t('Llamar', 'Call'),
+  fullMenu: t('El menú completo', 'The full menu'),
+  fullMenuSub: t('Todo se sirve todo el día.', 'Everything is served all day.'),
+  ourDishes: t('Nuestros platos', 'Our dishes'),
+  ourDishesSub: t('Hechos al momento, con ingredientes frescos y mucho sabor.', 'Made to order, with fresh ingredients and lots of flavor.'),
+  swipe: t('Desliza para ver más', 'Swipe to see more'),
+  reserve: t('Reservar por WhatsApp', 'Reserve on WhatsApp'),
+  reserveTable: t('Reserva tu mesa', 'Reserve your table'),
+  directions: t('Cómo llegar', 'Get directions'),
+  askDish: t('Pregunta por este plato', 'Ask about this dish'),
+  writeUs: t('Escríbenos', 'Message us'),
+  writeUsLong: t('Escríbenos por WhatsApp', 'Message us on WhatsApp'),
+  from: t('desde', 'from'),
+  options: t('Ver opciones', 'See options'),
   favorite: t('Favorito', 'Favorite'),
   veg: t('Opción vegana / veggie', 'Vegan / veggie option'),
-  vegShort: t('Veggie', 'Veggie'),
   each: t('c/u', 'each'),
   extras: t('Extras', 'Extras'),
   hours: t('Horario', 'Hours'),
-  followUs: t('Síguenos', 'Follow us'),
+  visitTitle: t('Ven a visitarnos', 'Come visit us'),
+  visitSub: t('Te esperamos con café recién hecho y la mesa lista.', 'Fresh coffee and a table are waiting for you.'),
+  address: t('Dirección', 'Address'),
+  contact: t('Contacto', 'Contact'),
   close: t('Cerrar', 'Close'),
   viewPhoto: t('Ver foto', 'View photo'),
   sizes: t('Tamaños', 'Sizes'),
   legend: t('Opción vegana o veggie', 'Vegan or veggie option'),
-  howTo: t('Ordena con tu mesero', 'Order with your server'),
   openNow: t('Abierto ahora', 'Open now'),
   closedNow: t('Cerrado ahora', 'Closed now'),
-  directions: t('Cómo llegar', 'Directions'),
   mealNav: t('Secciones del menú', 'Menu sections'),
-  langSwitch: t('Read in English', 'Leer en español'),
+  langSwitch: t('Idioma', 'Language'),
+  skip: t('Saltar al menú', 'Skip to menu'),
 };

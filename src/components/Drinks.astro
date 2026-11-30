@@ -1,15 +1,12 @@
 ---
-import { Image } from 'astro:assets';
 import type { Lang } from '../data/types';
 import { drinks } from '../data/menu';
 import { ui } from '../data/site';
 import { tr, money } from '../lib/format';
-import { dishImage } from '../lib/images';
 import Icon from './Icon.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const capuchino = dishImage('capuchino')!;
 const tables = [
   { id: 'calientes', data: drinks.hot },
   { id: 'frias', data: drinks.cold },
@@ -57,15 +54,6 @@ const tables = [
         </div>
       </section>
     ))}
-
-    <figure class="bezel capu reveal">
-      <div class="core">
-        <Image src={capuchino} alt={lang === 'es' ? 'Capuchino con whipped cream y canela' : 'Cappuccino with whipped cream and cinnamon'} widths={[360, 540]} sizes="(min-width: 768px) 360px, calc(100vw - 44px)" loading="lazy" />
-        <figcaption>
-          <span class="script">{lang === 'es' ? 'Capuchino whipped cream y canela' : 'Whipped cream & cinnamon cappuccino'}</span>
-        </figcaption>
-      </div>
-    </figure>
 
     <div class="bezel reveal">
       <div class="core pad">
@@ -137,11 +125,6 @@ const tables = [
   .specials li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--sage-2); }
   .sdesc { font-size: 0.84rem; color: var(--ink-2); }
   .sweet { margin-top: 12px; font-size: 0.84rem; color: var(--ink-3); font-style: italic; }
-  .capu { margin: 0; }
-  .capu .core { position: relative; }
-  .capu :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .capu figcaption { position: absolute; inset: auto 0 0 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(14, 28, 19, 0.75)); }
-  .capu .script { font-family: var(--font-script); font-size: 1.9rem; color: #fff8ec; line-height: 1; }
 
   @media (min-width: 768px) {
     .drinks-grid { grid-template-columns: 1fr 1fr; align-items: start; }

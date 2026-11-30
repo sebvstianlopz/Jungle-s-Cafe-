@@ -4,6 +4,7 @@ import type { Lang } from '../data/types';
 import { site } from '../data/site';
 import { artImages } from '../lib/images';
 import { money } from '../lib/format';
+import { waLink } from '../lib/whatsapp';
 import Icon from './Icon.astro';
 
 interface Props { lang: Lang }
@@ -16,7 +17,7 @@ const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
     <div class="core aw">
       <div class="thumbs" aria-hidden="true">
         {thumbs.map((img, i) => (
-          <Image src={img} alt="" width={96} densities={[1, 2]} quality={70} class={`t t${i}`} loading="eager" />
+          <Image src={img} alt="" width={96} densities={[1, 2]} quality={70} class={`t t${i}`} loading="lazy" />
         ))}
       </div>
       <div class="aw-text">
@@ -26,9 +27,9 @@ const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
       </div>
       <div class="row">
         <span class="aw-price">{money(aw.price)}</span>
-        <a class="aw-cta" href={site.phoneHref}>
+        <a class="aw-cta" href={waLink(lang, 'artwine')} target="_blank" rel="noopener">
           <span>{aw.cta[lang]}</span>
-          <span class="ico"><Icon name="arrow" size={14} /></span>
+          <span class="ico"><Icon name="whatsapp" size={16} /></span>
         </a>
       </div>
     </div>
@@ -36,7 +37,8 @@ const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
 </section>
 
 <style>
-  .aw-wrap { margin-top: 4px; }
+  .aw-wrap { margin-top: 48px; }
+  @media (min-width: 768px) { .aw-wrap { margin-top: 72px; } }
   .aw {
     position: relative;
     display: grid;

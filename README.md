@@ -1,12 +1,14 @@
 # Jungle’s Café — Digital Menu
 
-A premium, phone-first digital menu for **Jungle’s Café & Restaurant** (Trujillo Alto, PR).
-Guests scan the table QR code, browse, and order with their server.
+A simple, premium digital menu for **Jungle’s Café & Restaurant** (47 PR-846, Trujillo Alto, PR).
+Its one job: show off the variety of dishes and get people to **visit or reserve via WhatsApp**.
 
 - **Spanish** at `/`, **English** at `/en/`
-- Light botanical design built around the café’s logo and gorilla mural
-- Sticky meal switch (Desayunos · Almuerzo · Bebidas) with section chips that follow your scroll
-- Tap any dish photo to see it large
+- Hero with “Reservar por WhatsApp” + “Cómo llegar”, open-now badge and a drifting strip of real dish photos
+- “Nuestros platos” photo gallery: tap a photo to see it large, or ask about the dish on WhatsApp
+- Full menu as clean rows; build-your-own options and extras fold under “Ver opciones”
+- “Ven a visitarnos” section with address, map, hours and a final reserve button
+- Floating WhatsApp button (hidden while a reserve button is already on screen)
 - Static site built with [Astro](https://astro.build): no database, nothing to log into
 
 ## Run it
@@ -20,19 +22,18 @@ npm run preview  # serve the build
 
 ## Change the menu
 
-Everything lives in two files:
+Everything you would edit lives in three files:
 
 | File | What’s in it |
 |------|--------------|
 | `src/data/menu.ts` | Every dish, price, option, add-on and drink (Spanish + English) |
-| `src/data/site.ts` | Phone, Instagram, hours, address, slogan, warnings, Art and Wine |
+| `src/data/site.ts` | WhatsApp/phone, Instagram, address, hours, hero copy, gallery dishes + teasers, Art and Wine |
+| `src/lib/whatsapp.ts` | The pre-written WhatsApp messages (reserve, dish question, Art and Wine, general) |
 
 Dish photos are in `src/assets/dishes/` and are referenced by file name (`image: 'huevos-turcos'`).
 Astro resizes and compresses them automatically at build time.
 
-The street address is not set yet: fill in `address` in `src/data/site.ts` and the footer
-link and Google structured data appear automatically. Once the site has its final URL, set `site`
-in `astro.config.mjs` to enable absolute share/hreflang links.
+Once the site has its final URL, set `site` in `astro.config.mjs` to enable absolute share/hreflang links.
 
 ### Check prices against the printed menu
 
@@ -43,4 +44,4 @@ node scripts/check-menu.mjs menu.txt
 
 ## Design notes
 
-See `docs/superpowers/specs/2026-11-30-digital-menu-design.md`.
+See `docs/superpowers/specs/2026-11-30-visit-and-reserve-refocus-design.md` (current) and `docs/superpowers/specs/2026-11-30-digital-menu-design.md` (first version).

@@ -1,28 +1,29 @@
 ---
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
-import type { Lang } from '../data/types';
+import { t, type Lang } from '../data/types';
 import { menu, drinks } from '../data/menu';
 import { site, ui } from '../data/site';
 import { money } from '../lib/format';
-import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Signature from '../components/Signature.astro';
 import ArtWineCard from '../components/ArtWineCard.astro';
 import MenuNav from '../components/MenuNav.astro';
-import DishCard from '../components/DishCard.astro';
+import MenuItem from '../components/MenuItem.astro';
 import Drinks from '../components/Drinks.astro';
-import Footer from '../components/Footer.astro';
+import Visit from '../components/Visit.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
 import mural from '../assets/brand/mural.jpg';
-import { t } from '../data/types';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const title = lang === 'es'
-  ? 'Menú · Jungle’s Café & Restaurant · Trujillo Alto'
-  : 'Menu · Jungle’s Café & Restaurant · Trujillo Alto';
+  ? 'Jungle’s Café · Brunch en Trujillo Alto, Puerto Rico · Menú'
+  : 'Jungle’s Café · Brunch in Trujillo Alto, Puerto Rico · Menu';
 const description = lang === 'es'
-  ? 'Menú digital de Jungle’s Café en Trujillo Alto, PR. Desayunos y almuerzos todo el día, café, batidas y jugos naturales.'
-  : 'Digital menu for Jungle’s Café in Trujillo Alto, PR. All-day breakfast and lunch, coffee, smoothies and fresh juices.';
+  ? 'Brunch con sabor boricua en Trujillo Alto: desayunos y almuerzos todo el día, café, batidas y jugos naturales. Mira nuestros platos y reserva por WhatsApp.'
+  : 'Brunch with Boricua soul in Trujillo Alto: all-day breakfast and lunch, coffee, smoothies and fresh juices. See our dishes and reserve on WhatsApp.';
 
 const groups = [
   ...menu.map((m) => ({ id: m.id, title: m.title, sections: m.sections.map((s) => ({ id: s.id, title: s.title })) })),
@@ -39,28 +40,27 @@ const groups = [
 ];
 
 const og = await getImage({ src: mural, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-const site_url = Astro.site;
-const canonical = site_url ? new URL(lang === 'es' ? '/' : '/en/', site_url).href : undefined;
+const siteUrl = Astro.site;
+const canonical = siteUrl ? new URL(lang === 'es' ? '/' : '/en/', siteUrl).href : undefined;
 
-// Structured data (Restaurant + Menu)
-const dayMap: Record<string, string[]> = { '0': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], '1': ['Sunday'] };
+const a = site.address;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
   name: site.name,
-  servesCuisine: ['Breakfast', 'Brunch', 'Puerto Rican', 'Café'],
+  servesCuisine: ['Brunch', 'Breakfast', 'Puerto Rican', 'Café'],
   telephone: '+1-787-967-9697',
+  acceptsReservations: true,
+  priceRange: '$$',
+  hasMap: a.mapsUrl,
   sameAs: [`https://instagram.com/${site.instagram}`],
-  ...(site.address
-    ? { address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.postalCode, addressCountry: 'US' } }
-    : { areaServed: 'Trujillo Alto, Puerto Rico' }),
+  address: { '@type': 'PostalAddress', streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.postalCode, addressCountry: 'US' },
   openingHoursSpecification: site.hours.map((h, i) => ({
     '@type': 'OpeningHoursSpecification',
-    dayOfWeek: dayMap[String(i)],
+    dayOfWeek: i === 0 ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['Sunday'],
     opens: h.open,
     closes: h.close,
   })),
-  priceRange: '$$',
   hasMenu: {
     '@type': 'Menu',
     inLanguage: lang,
@@ -68,8 +68,8 @@ const jsonLd = {
       m.sections.map((s) => ({
         '@type': 'MenuSection',
         name: `${m.title[lang]} · ${s.title[lang]}`,
-        hasMenuItem: (s.items ?? [])
-          .map((it) => {
+        hasMenuItem: [
+          ...(s.items ?? []).map((it) => {
             const price = it.price ?? it.sizes?.[0]?.price ?? it.tiers?.[0]?.price;
             return {
               '@type': 'MenuItem',
@@ -78,19 +78,17 @@ const jsonLd = {
               ...(price !== undefined ? { offers: { '@type': 'Offer', price: price.toFixed(2), priceCurrency: 'USD' } } : {}),
               ...(it.tags?.includes('veg') ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
             };
-          })
-          .concat(
-            (s.rows ?? []).map((r) => ({
-              '@type': 'MenuItem',
-              name: r.name[lang],
-              ...(r.price !== undefined ? { offers: { '@type': 'Offer', price: r.price.toFixed(2), priceCurrency: 'USD' } } : {}),
-            })),
-          ),
+          }),
+          ...(s.rows ?? []).map((r) => ({
+            '@type': 'MenuItem',
+            name: r.name[lang],
+            ...(r.price !== undefined ? { offers: { '@type': 'Offer', price: r.price.toFixed(2), priceCurrency: 'USD' } } : {}),
+          })),
+        ],
       })),
     ),
   },
 };
-let eagerCount = 0;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -102,22 +100,29 @@ let eagerCount = 0;
     <meta name="theme-color" content="#f6f0e3" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {canonical && <link rel="canonical" href={canonical} />}
-    {site_url && <link rel="alternate" hreflang="es" href={new URL('/', site_url).href} />}
-    {site_url && <link rel="alternate" hreflang="en" href={new URL('/en/', site_url).href} />}
-    {site_url && <link rel="alternate" hreflang="x-default" href={new URL('/', site_url).href} />}
+    {siteUrl && <link rel="alternate" hreflang="es" href={new URL('/', siteUrl).href} />}
+    {siteUrl && <link rel="alternate" hreflang="en" href={new URL('/en/', siteUrl).href} />}
+    {siteUrl && <link rel="alternate" hreflang="x-default" href={new URL('/', siteUrl).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={site_url ? new URL(og.src, site_url).href : og.src} />
+    <meta property="og:image" content={siteUrl ? new URL(og.src, siteUrl).href : og.src} />
     <meta property="og:locale" content={lang === 'es' ? 'es_PR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a class="skip sr-only" href="#menu">{lang === 'es' ? 'Saltar al menú' : 'Skip to menu'}</a>
-    <Header lang={lang} />
+    <a class="skip sr-only" href="#menu">{ui.skip[lang]}</a>
+    <Hero lang={lang} />
+    <Signature lang={lang} />
     <ArtWineCard lang={lang} />
+
+    <div class="menu-intro wrap reveal" id="menu-start">
+      <h2 class="mi-title">{ui.fullMenu[lang]}</h2>
+      <p class="mi-sub">{ui.fullMenuSub[lang]}</p>
+    </div>
+    <div class="menu-zone">
     <MenuNav lang={lang} groups={groups} />
 
     <main id="menu">
@@ -130,29 +135,26 @@ let eagerCount = 0;
 
           {meal.sections.map((sec) => (
             <section class="sec wrap" id={sec.id} data-meal={meal.id} aria-labelledby={`${sec.id}-t`}>
-              <div class="sec-head reveal">
+              <div class="sec-head">
                 <h3 id={`${sec.id}-t`} class="sec-title">{sec.title[lang]}</h3>
                 <span class="sec-rule" aria-hidden="true"></span>
               </div>
 
               {sec.kind === 'cards' && (
-                <div class:list={['cards', { single: (sec.items?.length ?? 0) === 1 }]}>
-                  {sec.items?.map((item) => <DishCard item={item} lang={lang} eager={!!item.image && eagerCount++ < 1} />)}
+                <div class="rows">
+                  {sec.items?.map((item) => <MenuItem item={item} lang={lang} />)}
                 </div>
               )}
 
               {sec.kind === 'list' && (
-                <div class="bezel reveal">
-                  <ul class="core price-list">
-                    {sec.rows?.map((r) => (
-                      <li>
-                        <span class="pl-name">{r.name[lang]}</span>
-                        <span class="pl-leader" aria-hidden="true"></span>
-                        {r.price !== undefined && <span class="price">{money(r.price)}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul class="price-list">
+                  {sec.rows?.map((r) => (
+                    <li>
+                      <span class="pl-name">{r.name[lang]}</span>
+                      {r.price !== undefined && <span class="price">{money(r.price)}</span>}
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           ))}
@@ -163,11 +165,13 @@ let eagerCount = 0;
 
       <p class="legend wrap">
         <span class="veg-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14Z" /><path d="M5 19 13 11" /></svg></span>
-        {ui.legend[lang]} · {ui.howTo[lang]}
+        {ui.legend[lang]}
       </p>
     </main>
+    </div>
 
-    <Footer lang={lang} />
+    <Visit lang={lang} />
+    <WhatsAppFab lang={lang} />
 
     <script>
       // Reveal on scroll
@@ -203,10 +207,8 @@ let eagerCount = 0;
           target.closest('dialog')?.close();
           return;
         }
-        // Click on backdrop closes
         if (target instanceof HTMLDialogElement && target.open) target.close();
       });
-      // Android back gesture closes the open sheet instead of leaving the page
       window.addEventListener('popstate', () => {
         document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
       });
@@ -222,51 +224,43 @@ let eagerCount = 0;
 <style is:global>
   .skip:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--cream); border-radius: 999px; z-index: 70; }
 
-  .meal { padding-top: 22px; }
-  .meal + .meal { padding-top: 48px; }
-  .meal-head { position: relative; display: flex; align-items: flex-end; gap: 12px; margin-bottom: 0; }
-  .meal-title {
-    font-size: clamp(2.4rem, 11vw, 4.6rem);
-    font-weight: 400;
-    letter-spacing: -0.035em;
-    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
-    line-height: 0.95;
-  }
-  .kicker-script {
-    font-family: var(--font-script);
-    color: var(--coral);
-    font-size: clamp(1.7rem, 7vw, 2.4rem);
-    line-height: 1;
-    transform: rotate(-8deg) translateY(-14px);
-    white-space: nowrap;
-  }
+  .menu-intro { margin-top: 64px; margin-bottom: 4px; }
+  .mi-title { font-size: clamp(2.2rem, 10vw, 3.6rem); font-weight: 400; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
+  .mi-sub { margin-top: 6px; color: var(--ink-3); font-size: 0.95rem; }
 
-  .sec { padding-top: 22px; }
-  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-  .sec-title { font-size: 1.55rem; letter-spacing: -0.02em; font-variation-settings: 'opsz' 72, 'SOFT' 50; font-style: italic; font-weight: 400; color: var(--leaf); }
+  .meal { padding-top: 26px; }
+  .meal + .meal { padding-top: 48px; }
+  .meal-head { position: relative; display: flex; align-items: flex-end; gap: 12px; }
+  .meal-title {
+    font-size: clamp(1.9rem, 8vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+    line-height: 1;
+  }
+  .kicker-script { font-family: var(--font-script); color: var(--coral); font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1; transform: rotate(-8deg) translateY(-10px); white-space: nowrap; }
+
+  .sec { padding-top: 20px; }
+  .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 2px; }
+  .sec-title { font-size: 1.4rem; letter-spacing: -0.02em; font-variation-settings: 'opsz' 72, 'SOFT' 50; font-style: italic; font-weight: 400; color: var(--leaf); }
   .sec-rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--hair-2), transparent); }
 
-  .cards { columns: 1; column-gap: 14px; }
-  @media (min-width: 768px) {
-    .meal { padding-top: 40px; }
-    .meal + .meal { padding-top: 80px; }
-    .sec { padding-top: 36px; }
-    .cards { columns: 2; }
-    .cards.single { columns: 1; max-width: 560px; }
-  }
-  @media (min-width: 1100px) {
-    .cards { columns: 3; }
-  }
+  .rows { max-width: 760px; }
 
-  .price-list { list-style: none; margin: 0; padding: 8px 18px; columns: 1; }
-  .price-list li { display: flex; align-items: baseline; gap: 8px; padding: 11px 0; border-bottom: 1px dashed var(--hair-2); break-inside: avoid; }
-  .price-list li:last-child { border-bottom: 0; }
+  .price-list { list-style: none; margin: 8px 0 0; padding: 0; max-width: 760px; }
+  .price-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hair); }
   .pl-name { color: var(--ink); font-size: 0.93rem; font-weight: 500; }
-  .pl-leader { flex: 1; }
-  @media (min-width: 768px) {
-    .price-list { columns: 2; column-gap: 40px; padding: 12px 26px; }
-    .price-list li:last-child { border-bottom: 1px dashed var(--hair-2); }
-  }
 
   .legend { display: flex; align-items: center; gap: 8px; margin-top: 28px; font-size: 0.8rem; color: var(--ink-3); }
+
+  @media (min-width: 768px) {
+    .menu-intro { margin-top: 96px; }
+    .meal { padding-top: 36px; }
+    .meal + .meal { padding-top: 72px; }
+    .sec { padding-top: 32px; }
+    .menu-intro, .meal .wrap, .legend { max-width: calc(820px + 2 * var(--gutter)); }
+    .rows, .price-list { max-width: none; }
+    .price-list { columns: 2; column-gap: 40px; }
+    .price-list li { break-inside: avoid; }
+  }
 </style>

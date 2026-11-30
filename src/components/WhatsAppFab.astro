@@ -1,0 +1,48 @@
+---
+import type { Lang } from '../data/types';
+import { ui } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<a class="fab" href={waLink(lang, 'general')} target="_blank" rel="noopener" data-fab aria-label={ui.writeUsLong[lang]}>
+  <span class="fab-ico"><Icon name="whatsapp" size={22} /></span>
+  <span class="fab-txt">{ui.writeUs[lang]}</span>
+</a>
+
+<style>
+  .fab {
+    position: fixed;
+    z-index: 30;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 56px; padding: 6px 20px 6px 6px;
+    border-radius: 999px;
+    background: var(--ink); color: var(--cream);
+    text-decoration: none; font-weight: 700; font-size: 0.92rem;
+    box-shadow: 0 14px 34px -10px rgba(14, 28, 19, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transform: translateY(0);
+    transition: transform 0.6s var(--ease-spring), opacity 0.4s var(--ease-out);
+  }
+  .fab-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: #25d366; color: #0b2e17; transition: transform 0.5s var(--ease-spring); }
+  .fab:hover .fab-ico { transform: rotate(-8deg) scale(1.05); }
+  .fab:active { transform: scale(0.97); }
+  :global(.js) .fab.hide { transform: translateY(140%); opacity: 0; pointer-events: none; }
+</style>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('[data-fab]');
+  const ctas = document.querySelectorAll<HTMLElement>('[data-hero-cta], [data-visit-cta]');
+  if (fab && ctas.length && 'IntersectionObserver' in window) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      fab.classList.toggle('hide', visible.size > 0);
+    });
+    fab.classList.add('hide');
+    ctas.forEach((c) => io.observe(c));
+  }
+</script>
