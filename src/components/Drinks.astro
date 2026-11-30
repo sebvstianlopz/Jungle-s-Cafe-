@@ -13,10 +13,14 @@ const tables = [
 ];
 ---
 <section class="meal" id="bebidas-meal" data-meal="bebidas-meal" aria-labelledby="bebidas-title">
-  <header class="meal-head wrap reveal">
-    <span class="eyebrow">{drinks.title[lang]}</span>
-    <h2 id="bebidas-title" class="display meal-title">{drinks.display[lang]}<span class="dot">.</span></h2>
-    <p class="ask mono">{drinks.askPrices[lang]}</p>
+  <header class="meal-head wrap" data-mg>
+    <span class="eyebrow" data-m="type" style="--steps: 10; --dur: 0.5s">{drinks.title[lang]}</span>
+    <h2 id="bebidas-title" class="display meal-title">
+      {drinks.display[lang].split(' ').map((w, i, all) => (
+        <><span class="word" data-m="rise" style={`--d: ${120 + i * 90}ms`}>{w}{i === all.length - 1 && <span class="dot" data-m="drop" style={`--d: ${260 + all.length * 90}ms`}>.</span>}</span>{i < all.length - 1 && ' '}</>
+      ))}
+    </h2>
+    <p class="ask mono" data-m="fade" style="--d: 500ms">{drinks.askPrices[lang]}</p>
   </header>
 
   <div class="wrap drinks-grid">

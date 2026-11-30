@@ -8,6 +8,7 @@ interface Props {
 }
 const { lang, groups } = Astro.props;
 ---
+<div class="nav-sentinel" aria-hidden="true" data-nav-sentinel></div>
 <div class="menunav" data-menunav>
   <div class="wrap">
     <div class="island">
@@ -17,25 +18,38 @@ const { lang, groups } = Astro.props;
         ))}
         <span class="thumb" aria-hidden="true"></span>
       </nav>
-      {groups.map((g, i) => (
-        <div class="chips" data-chips={g.id} hidden={i !== 0}>
-          {g.sections.map((s) => (
-            <a href={`#${s.id}`} data-chip={s.id}>{s.title[lang]}</a>
-          ))}
-        </div>
-      ))}
+    </div>
+  </div>
+  <div class="chip-bar">
+    <div class="wrap">
+      <div class="island">
+        {groups.map((g, i) => (
+          <div class="chips" data-chips={g.id} hidden={i !== 0}>
+            <span class="chip-ind" aria-hidden="true"></span>
+            {g.sections.map((s) => (
+              <a href={`#${s.id}`} data-chip={s.id}>{s.title[lang]}</a>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </div>
 
 <style>
+  .nav-sentinel { height: 1px; margin-bottom: -1px; }
   .menunav {
     position: sticky;
-    top: 0;
+    top: env(safe-area-inset-top, 0px);
     z-index: 20;
     background: var(--paper);
-    border-bottom: var(--line) solid var(--ink);
-    padding: 8px 0 0;
+    padding: 8px 0;
+    margin-bottom: 47px; /* room for the chip bar, which sits below the bar out of flow */
+  }
+  /* ink rule under the meal switch; it is ruled in when the bar sticks */
+  .menunav::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--line);
+    background: var(--ink); transform-origin: left center; z-index: 1;
   }
   .meals {
     position: relative;
@@ -45,6 +59,7 @@ const { lang, groups } = Astro.props;
     border: var(--line) solid var(--ink);
     border-radius: 999px;
     padding: 3px;
+    background: var(--paper);
   }
   .meals a {
     position: relative;
@@ -72,19 +87,46 @@ const { lang, groups } = Astro.props;
     border-radius: 999px;
     background: var(--ink);
     transform: translateX(calc(var(--i, 0) * 100%));
-    transition: transform 0.5s var(--ease-spring);
   }
+
+  /* Chip row: out of flow under the bar, so tucking it away never shifts the page */
+  .chip-bar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    background: var(--paper);
+    border-bottom: var(--line) solid var(--ink);
+    transition: transform 0.45s var(--ease-spring), opacity 0.3s var(--ease-out);
+  }
+  .menunav.condensed .chip-bar { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
   .chips {
+    position: relative;
     display: flex;
     gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 6px 0 6px;
+    padding: 6px 0;
     scroll-padding-inline: 8px;
   }
   .chips::-webkit-scrollbar { display: none; }
   .chips[hidden] { display: none; }
+  .chip-ind {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    height: 34px;
+    width: 0;
+    border-radius: 999px;
+    background: var(--coral);
+    opacity: 0;
+    transition: transform 0.45s var(--ease-spring), width 0.45s var(--ease-spring), opacity 0.2s var(--ease-out);
+  }
   .chips a {
+    position: relative;
+    z-index: 1;
     flex: none;
     min-height: 34px;
     display: inline-grid;
@@ -98,9 +140,16 @@ const { lang, groups } = Astro.props;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ink);
-    transition: background 0.35s var(--ease-spring), color 0.35s var(--ease-spring);
+    transition: color 0.35s var(--ease-spring);
   }
-  .chips a.active { background: var(--coral); color: #2a0e04; }
+  .chips a.active { color: #2a0e04; }
+  /* without the sliding indicator (no JS), the active chip carries its own fill */
+  :global(html:not(.js)) .chips a.active { background: var(--coral); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .menunav::after { scale: 0 1; transition: scale 0.8s var(--ease-ink); }
+    :global(.js) .menunav.stuck::after { scale: 1 1; }
+  }
 
   @media (min-width: 768px) {
     .island { max-width: 720px; margin-inline: auto; }
@@ -110,15 +159,46 @@ const { lang, groups } = Astro.props;
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-menunav]');
+  const sentinel = document.querySelector<HTMLElement>('[data-nav-sentinel]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (nav) {
     const mealLinks = [...nav.querySelectorAll<HTMLAnchorElement>('[data-meal]')];
     const thumb = nav.querySelector<HTMLElement>('.thumb');
+    const chipBar = nav.querySelector<HTMLElement>('.chip-bar');
     const chipRows = [...nav.querySelectorAll<HTMLElement>('[data-chips]')];
     const chips = [...nav.querySelectorAll<HTMLAnchorElement>('[data-chip]')];
     nav.style.setProperty('--n', String(mealLinks.length));
 
     let currentMeal = '';
     let currentSection = '';
+    let mealIndex = 0;
+
+    // The dark thumb stretches toward its new tab before snapping into place.
+    const moveThumb = (to: number) => {
+      const from = mealIndex;
+      mealIndex = to;
+      if (!thumb) return;
+      thumb.style.setProperty('--i', String(to));
+      if (reduce || from === to || typeof thumb.animate !== 'function') return;
+      const stretch = 1 + 0.32 * Math.abs(to - from);
+      thumb.animate(
+        [
+          { transform: `translateX(${from * 100}%)` },
+          { transform: `translateX(${((from + to) / 2) * 100}%) scaleX(${stretch})`, offset: 0.45 },
+          { transform: `translateX(${to * 100}%)` },
+        ],
+        { duration: 560, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+      );
+    };
+
+    // The coral highlight slides from chip to chip.
+    const moveIndicator = (row: HTMLElement, chip: HTMLElement | null) => {
+      const ind = row.querySelector<HTMLElement>('.chip-ind');
+      if (!ind || !chip) return;
+      ind.style.width = `${chip.offsetWidth}px`;
+      ind.style.transform = `translateX(${chip.offsetLeft}px)`;
+      ind.style.opacity = '1';
+    };
 
     const setMeal = (id: string) => {
       if (id === currentMeal) return;
@@ -128,7 +208,7 @@ const { lang, groups } = Astro.props;
         a.classList.toggle('active', on);
         if (on) {
           a.setAttribute('aria-current', 'true');
-          thumb?.style.setProperty('--i', String(i));
+          moveThumb(i);
         } else a.removeAttribute('aria-current');
       });
       chipRows.forEach((row) => (row.hidden = row.dataset.chips !== id));
@@ -144,8 +224,9 @@ const { lang, groups } = Astro.props;
           c.setAttribute('aria-current', 'true');
           const row = c.parentElement as HTMLElement;
           requestAnimationFrame(() => {
+            moveIndicator(row, c);
             const left = c.offsetLeft - row.clientWidth / 2 + c.clientWidth / 2;
-            row.scrollTo({ left, behavior: 'smooth' });
+            row.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
           });
         } else c.removeAttribute('aria-current');
       });
@@ -164,7 +245,8 @@ const { lang, groups } = Astro.props;
     });
 
     const update = () => {
-      const line = Math.max(nav.getBoundingClientRect().bottom + 24, window.innerHeight * 0.22);
+      const barBottom = (nav.classList.contains('condensed') ? nav : chipBar ?? nav).getBoundingClientRect().bottom;
+      const line = Math.max(barBottom + 24, window.innerHeight * 0.22);
       let active = spies[0];
       for (const s of spies) {
         if (s.el.getBoundingClientRect().top <= line) active = s;
@@ -181,10 +263,36 @@ const { lang, groups } = Astro.props;
     update();
 
     // Tapping a meal jumps to its first section.
-    mealLinks.forEach((a) =>
-      a.addEventListener('click', () => {
-        setMeal(a.dataset.meal || '');
-      }),
+    mealLinks.forEach((a) => a.addEventListener('click', () => setMeal(a.dataset.meal || '')));
+
+    // When the bar sticks, its ink rule is ruled in; while you scroll down, the chip row
+    // tucks away to give the dishes room, and drops back as soon as you scroll up.
+    let stuck = false;
+    if (sentinel) {
+      new IntersectionObserver(([e]) => {
+        stuck = !e.isIntersecting && e.boundingClientRect.top < 0;
+        nav.classList.toggle('stuck', stuck);
+        if (!stuck) nav.classList.remove('condensed');
+      }).observe(sentinel);
+    }
+    let lastY = window.scrollY;
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          const dy = y - lastY;
+          if (Math.abs(dy) > 8) {
+            nav.classList.toggle('condensed', stuck && dy > 0);
+            lastY = y;
+          }
+          ticking = false;
+        });
+      },
+      { passive: true },
     );
   }
 </script>

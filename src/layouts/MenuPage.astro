@@ -122,9 +122,9 @@ const jsonLd = {
     <Signature lang={lang} />
     <ArtWineCard lang={lang} />
 
-    <div class="menu-intro wrap reveal" id="menu-start">
+    <div class="menu-intro wrap" id="menu-start">
       <h2 class="display mi-title">{ui.menuTitle[lang]}<span class="dot">.</span></h2>
-      <p class="mi-sub mono">{ui.fullMenuSub[lang]}</p>
+      <p class="mi-sub mono" data-m="type" style={`--steps: ${ui.fullMenuSub[lang].length}; --dur: 0.9s`}>{ui.fullMenuSub[lang]}</p>
     </div>
     <div class="menu-zone">
     <MenuNav lang={lang} groups={groups} />
@@ -132,17 +132,21 @@ const jsonLd = {
     <main id="menu">
       {menu.map((meal) => (
         <section class="meal" id={meal.id} aria-labelledby={`${meal.id}-title`}>
-          <header class="meal-head wrap reveal">
-            <span class="eyebrow">{meal.title[lang]}{meal.kicker && <> · {meal.kicker[lang]}</>}</span>
-            <h2 id={`${meal.id}-title`} class="display meal-title">{(meal.display ?? meal.title)[lang]}<span class="dot">.</span></h2>
+          <header class="meal-head wrap" data-mg>
+            <span class="eyebrow" data-m="type" style="--steps: 24; --dur: 0.7s">{meal.title[lang]}{meal.kicker && <> · {meal.kicker[lang]}</>}</span>
+            <h2 id={`${meal.id}-title`} class="display meal-title">
+              {(meal.display ?? meal.title)[lang].split(' ').map((w, i, all) => (
+                <><span class="word" data-m="rise" style={`--d: ${120 + i * 90}ms`}>{w}{i === all.length - 1 && <span class="dot" data-m="drop" style={`--d: ${260 + all.length * 90}ms`}>.</span>}</span>{i < all.length - 1 && ' '}</>
+              ))}
+            </h2>
           </header>
 
           {meal.sections.map((sec) => (
             <section class:list={['sec wrap', { 'is-list': sec.kind === 'list' }]} id={sec.id} data-meal={meal.id} aria-labelledby={`${sec.id}-t`}>
               <div class="sec-box">
-                <div class="sec-head">
-                  <h3 id={`${sec.id}-t`} class="sec-title">{(sec.display ?? sec.title)[lang]}</h3>
-                  {sec.display && sec.display[lang] !== sec.title[lang] && <span class="eyebrow sec-eyebrow">{sec.title[lang]}</span>}
+                <div class="sec-head" data-mg>
+                  <h3 id={`${sec.id}-t`} class="sec-title" data-m="rise">{(sec.display ?? sec.title)[lang]}</h3>
+                  {sec.display && sec.display[lang] !== sec.title[lang] && <span class="eyebrow sec-eyebrow" data-m="fade" style="--d: 220ms">{sec.title[lang]}</span>}
                 </div>
 
               {sec.kind === 'cards' && (
@@ -153,11 +157,11 @@ const jsonLd = {
 
               {sec.kind === 'list' && (
                 <ul class="price-list">
-                  {sec.rows?.map((r) => (
-                    <li class="leader-row">
-                      <span class="pl-name">{r.name[lang]}</span>
-                      <span class="leader" aria-hidden="true"></span>
-                      {r.price !== undefined && <span class="price">{money(r.price)}</span>}
+                  {sec.rows?.map((r, i) => (
+                    <li class="leader-row" data-mg style={`--base: ${(i % 8) * 35}ms`}>
+                      <span class="pl-name" data-m="fade">{r.name[lang]}</span>
+                      <span class="leader" data-m="draw" style="--d: 120ms" aria-hidden="true"></span>
+                      {r.price !== undefined && <span class="price" data-m="type" style="--d: 260ms; --steps: 5">{money(r.price)}</span>}
                     </li>
                   ))}
                 </ul>
@@ -337,7 +341,10 @@ const jsonLd = {
 
   .sec { padding-top: 22px; }
   .sec-box { padding: 4px 0 0; }
-  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; border-bottom: var(--line) solid var(--ink); }
+  .sec-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; }
+  /* the rule under each section title is ruled in ink */
+  .sec-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--line); background: var(--ink); transform-origin: left center; }
+  .meal-title .word { display: inline-block; }
   .sec-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.65rem; letter-spacing: -0.02em; text-transform: uppercase; }
   .sec-eyebrow { color: var(--ink-soft); font-size: 0.66rem; }
 
@@ -348,6 +355,27 @@ const jsonLd = {
   .price-list li { padding: 9px 0; }
   .pl-name { font-weight: 600; font-size: 0.94rem; }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .js .sec-head::after { scale: 0 1; }
+    .js .sec-head.in::after { animation: m-draw 0.8s var(--ease-ink) 150ms both; }
+
+    /* "EL MENÚ." grows and registers as it scrolls toward the middle of the screen */
+    @supports (animation-timeline: view()) {
+      .mi-title {
+        transform-origin: left bottom;
+        animation-name: menu-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+      @keyframes menu-in {
+        from { scale: 0.84; opacity: 0.7; text-shadow: 0.16em 0.12em 0 rgba(224, 88, 43, 0); }
+        to { scale: 1; opacity: 1; text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+      }
+    }
+  }
+
   .legend { display: flex; align-items: center; gap: 8px; margin-top: 30px; font-size: 0.8rem; color: var(--ink-soft); }
 
   @media (min-width: 768px) {
@@ -357,8 +385,17 @@ const jsonLd = {
     .sec { padding-top: 32px; }
     .menu-intro, .meal .wrap, .legend { max-width: calc(880px + 2 * var(--gutter)); }
     /* Menu sections sit in rounded outlined boxes on larger screens */
-    .sec-box { border: var(--line) solid var(--ink); border-radius: var(--r-box); padding: 22px 28px 10px; }
+    .sec-box { position: relative; border: var(--line) solid var(--ink); border-radius: var(--r-box); padding: 22px 28px 10px; }
     .sec.is-list .price-list { columns: 2; column-gap: 40px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .js .sec-box { border-color: transparent; }
+      .js .sec-box::before {
+        content: ''; position: absolute; inset: calc(-1 * var(--line)); pointer-events: none;
+        border: var(--line) solid var(--ink); border-radius: var(--r-box);
+        clip-path: inset(0 100% 100% 0 round var(--r-box));
+      }
+      .js .sec-box:has(> .sec-head.in)::before { animation: m-wipe 1.1s var(--ease-ink) both; }
+    }
     .sec.is-list .price-list li { break-inside: avoid; }
   }
 </style>
