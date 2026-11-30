@@ -57,6 +57,12 @@ const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
   .p0 { left: 0; top: 4px; rotate: -7deg; }
   .p1 { left: 92px; top: 0; rotate: 4deg; z-index: 1; }
   .p2 { left: 186px; top: 8px; rotate: -3deg; }
+  @media (max-width: 360px) {
+    .prints { height: 108px; }
+    .print { width: 78px; height: 96px; }
+    .p1 { left: 74px; }
+    .p2 { left: 148px; }
+  }
 
   .kicker { color: var(--paper); }
   .aw-title { font-family: var(--font-script); font-weight: 400; font-size: 3.4rem; line-height: 1; margin: 8px 0 6px; color: #ffb08f; }

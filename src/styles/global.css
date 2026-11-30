@@ -57,6 +57,10 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-h);
+  /* Mobile browsers widen the page to fit anything poking past the edge (the hero plate
+     does, on purpose). Hidden on the root propagates to the viewport and stops that;
+     sticky elements keep working because the scroll container is still the viewport. */
+  overflow-x: hidden;
 }
 body {
   margin: 0;
