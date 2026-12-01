@@ -130,6 +130,35 @@ const sloganWords = site.slogan[lang].split(' ');
   .flogo { width: 104px; height: auto; }
   .warnings { margin-top: 14px; display: grid; gap: 8px; font-size: 0.74rem; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
   .copy { margin-top: 14px; font-size: 0.68rem; color: var(--ink-soft); }
+  .foot .wrap { display: grid; }
+
+  /* Desktop: use the full width — logo | the two notices side by side, copyright below */
+  @media (min-width: 900px) {
+    .foot { padding: 40px 0 48px; }
+    .foot .wrap {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      column-gap: 56px;
+      row-gap: 28px;
+    }
+    .flogo { width: 128px; }
+    .warnings {
+      margin-top: 0;
+      max-width: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      font-size: 0.78rem;
+    }
+    .warnings p { padding-left: 20px; border-left: var(--line) solid var(--rule); }
+    .copy {
+      grid-column: 1 / -1;
+      margin-top: 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-size: 0.72rem;
+    }
+  }
 
   @media (min-width: 900px) {
     .visit { margin-top: 140px; padding-top: 48px; }
