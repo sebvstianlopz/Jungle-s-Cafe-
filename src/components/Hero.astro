@@ -112,8 +112,9 @@ const plateB = dishImage('huevos-turcos')!;
   .plate.b { width: 140px; height: 140px; right: 148px; top: 70px; }
   /* Anchored to the plates (right side), so it always hangs right beside the small plate,
      whatever the phone width */
-  .monkey-wrap { position: absolute; width: 104px; right: 262px; top: 4px; z-index: 1; }
-  @media (max-width: 379px) { .monkey-wrap { width: 82px; right: 210px; top: 14px; } }
+  /* The monkey grabs the small plate's upper-left rim with its raised hand and hangs from it */
+  .monkey-wrap { position: absolute; width: 108px; right: 236px; top: 46px; z-index: 3; }
+  @media (max-width: 379px) { .monkey-wrap { width: 88px; right: 214px; top: 52px; } }
   .monkey { width: 100%; height: auto; rotate: -8deg; transform-origin: 80% 0%; }
   @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
   .sticker {
