@@ -69,7 +69,7 @@ const plateB = dishImage('huevos-turcos')!;
         </div>
         <span class="sticker" data-m="slap" style="--d: 950ms"><span>{lang === 'es' ? 'Hecho' : 'Made'}</span><span>{lang === 'es' ? 'en casa' : 'in house'}</span><Icon name="star" size={14} /></span>
         <span class="monkey-wrap" data-m="fade" style="--d: 650ms; --dur: 0.4s">
-          <span class="monkey-swing" data-monkey><img src={monkeyPlate} alt="" width="1034" height="1035" class="monkey" loading="eager" decoding="async" /></span>
+          <span class="monkey-swing" data-monkey="hero"><img src={monkeyPlate} alt="" width="1034" height="1035" class="monkey" loading="eager" decoding="async" /></span>
         </span>
       </div>
     </div>
@@ -179,40 +179,63 @@ const plateB = dishImage('huevos-turcos')!;
 </style>
 
 <script>
-  // The monkey hangs from the small plate and swings around it as you scroll:
-  // a damped pendulum around the plate's centre. Scrolling pushes it; it also rides the
-  // plate's slow turn; when you stop, it settles back with a few gentle swings.
-  const swing = document.querySelector<HTMLElement>('[data-monkey]');
+  // The monkeys (opening section and "¡Abierto!") hang from their plate or cup and swing
+  // around it as you scroll: a damped pendulum pivoting on the plate's centre. Scrolling
+  // pushes it; the opening monkey also rides the plate's slow turn; when you stop, each
+  // settles back with a few gentle swings. Static under reduced motion or without JS.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (swing && !still) {
+  const monkeys = [...document.querySelectorAll<HTMLElement>('[data-monkey]')];
+  if (monkeys.length && !still) {
     const skipIntro = document.documentElement.classList.contains('skip-intro');
-    const base = () => Math.min(Math.max(window.scrollY / (window.innerHeight * 1.4), 0), 1) * 30;
-    let a = skipIntro ? base() : -58; // swings in from the left on load
-    let v = 0;
+    type M = { el: HTMLElement; a: number; v: number; raf: number; visible: boolean; base: () => number };
+    const list: M[] = monkeys.map((el) => {
+      const hero = el.dataset.monkey === 'hero';
+      const base = hero ? () => Math.min(Math.max(window.scrollY / (window.innerHeight * 1.4), 0), 1) * 30 : () => 0;
+      return { el, a: hero && !skipIntro ? -58 : base(), v: 0, raf: 0, visible: hero, base };
+    });
+    const set = (m: M) => m.el.style.setProperty('--swing', `${m.a.toFixed(2)}deg`);
+    const kick = (m: M) => {
+      if (m.raf) return;
+      const step = () => {
+        const target = m.base();
+        m.v += -0.05 * (m.a - target) - 0.075 * m.v; // spring toward rest, light damping
+        m.a = Math.max(-70, Math.min(70, m.a + m.v));
+        set(m);
+        m.raf = Math.abs(m.a - target) > 0.05 || Math.abs(m.v) > 0.02 ? requestAnimationFrame(step) : 0;
+      };
+      m.raf = requestAnimationFrame(step);
+    };
+    list.forEach((m) => {
+      set(m);
+      if (m.el.dataset.monkey === 'hero') {
+        if (!skipIntro) setTimeout(() => kick(m), 650); // swings in on load
+      }
+      let entered = m.el.dataset.monkey === 'hero';
+      new IntersectionObserver(
+        ([e]) => {
+          m.visible = e.isIntersecting;
+          if (m.visible && !entered) {
+            entered = true;
+            m.a = -50; // first time it comes into view, it swings in
+            set(m);
+            setTimeout(() => kick(m), 450);
+          }
+        },
+        { rootMargin: '25% 0px 25% 0px' },
+      ).observe(m.el);
+    });
     let lastY = window.scrollY;
-    let raf = 0;
-    const set = () => swing.style.setProperty('--swing', `${a.toFixed(2)}deg`);
-    const step = () => {
-      const target = base();
-      v += -0.05 * (a - target) - 0.075 * v; // spring back toward the plate's turn, with light damping
-      a = Math.max(-70, Math.min(70, a + v));
-      set();
-      raf = Math.abs(a - target) > 0.05 || Math.abs(v) > 0.02 ? requestAnimationFrame(step) : 0;
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(step);
-    };
-    set();
-    if (!skipIntro) setTimeout(kick, 650);
     window.addEventListener(
       'scroll',
       () => {
         const y = window.scrollY;
         const dy = y - lastY;
         lastY = y;
-        if (y > window.innerHeight * 1.8) return; // hero is far off screen
-        v += Math.max(-6, Math.min(6, dy * 0.075));
-        kick();
+        for (const m of list) {
+          if (!m.visible) continue;
+          m.v += Math.max(-6, Math.min(6, dy * 0.075));
+          kick(m);
+        }
       },
       { passive: true },
     );
