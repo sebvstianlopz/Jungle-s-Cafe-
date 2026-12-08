@@ -84,15 +84,10 @@ const hint = lang === 'es' ? '¿Preguntas? Escríbenos' : 'Questions? Message us
     ctas.forEach((c) => io.observe(c));
   }
 
-  // One gentle hint per visit, after ~20s of browsing, only while the button is showing.
+  // One gentle hint each time the menu is opened, after ~20s of browsing, while the button shows.
   if (fab && hint) {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('jc-fab-hint') === '1';
-    } catch {
-      /* storage unavailable: show it once for this page view */
-    }
-    if (!seen) {
+    // shown once each time the menu is opened
+    {
       const hide = () => {
         hint.classList.add('out');
         setTimeout(() => {
@@ -106,11 +101,6 @@ const hint = lang === 'es' ? '¿Preguntas? Escríbenos' : 'Questions? Message us
           return;
         }
         hint.hidden = false;
-        try {
-          sessionStorage.setItem('jc-fab-hint', '1');
-        } catch {
-          /* ignore */
-        }
         setTimeout(hide, 6000);
       };
       setTimeout(show, 20000);
