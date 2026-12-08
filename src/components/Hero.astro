@@ -7,7 +7,7 @@ import { waLink } from '../lib/whatsapp';
 import Icon from './Icon.astro';
 import OpenBadge from './OpenBadge.astro';
 import logo from '../assets/brand/logo.png';
-import monkey from '../assets/brand/monkey.png';
+import monkeyPlate from '../assets/brand/monkey-plate.svg?url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -68,7 +68,9 @@ const plateB = dishImage('huevos-turcos')!;
           <Image src={plateB} alt="" widths={[200, 320, 480]} sizes="(min-width: 900px) 240px, 38vw" quality={70} loading="eager" />
         </div>
         <span class="sticker" data-m="slap" style="--d: 950ms"><span>{lang === 'es' ? 'Hecho' : 'Made'}</span><span>{lang === 'es' ? 'en casa' : 'in house'}</span><Icon name="star" size={14} /></span>
-        <span class="monkey-wrap" data-m="swing-in" style="--d: 700ms"><Image src={monkey} alt="" widths={[160, 320]} sizes="(min-width: 900px) 170px, 30vw" class="monkey" loading="eager" /></span>
+        <span class="monkey-wrap" data-m="fade" style="--d: 650ms; --dur: 0.4s">
+          <span class="monkey-swing" data-monkey><img src={monkeyPlate} alt="" width="1034" height="1035" class="monkey" loading="eager" decoding="async" /></span>
+        </span>
       </div>
     </div>
   </div>
@@ -106,17 +108,23 @@ const plateB = dishImage('huevos-turcos')!;
   .hours { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 0.76rem; color: var(--ink-soft); }
 
   /* Plates cluster: round cut-outs, one running off the edge */
-  .plates { position: relative; height: 230px; margin-top: 18px; }
+  .plates { position: relative; height: 312px; margin-top: 18px; }
   .plate { position: absolute; }
   .plate.a { width: 200px; height: 200px; right: -54px; top: 10px; }
-  .plate.b { width: 140px; height: 140px; right: 148px; top: 70px; }
+  .plate.b { width: 140px; height: 140px; right: 126px; top: 70px; }
   /* Anchored to the plates (right side), so it always hangs right beside the small plate,
      whatever the phone width */
-  /* The monkey grabs the small plate's upper-left rim with its raised hand and hangs from it */
-  .monkey-wrap { position: absolute; width: 108px; right: 236px; top: 46px; z-index: 3; }
-  @media (max-width: 379px) { .monkey-wrap { width: 88px; right: 214px; top: 52px; } }
-  .monkey { width: 100%; height: auto; rotate: -8deg; transform-origin: 80% 0%; }
-  @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+  /* The monkey grips the small plate's lower-left rim with both hands (the brand pose).
+     Sizes are solved so both hands land on the rim; the swing pivots on the plate's centre,
+     which sits at (98%, -0.7%) of the monkey's box. */
+  .monkey-wrap { position: absolute; width: 165px; right: 193px; top: 141px; z-index: 3; }
+  .monkey-swing { display: block; transform-origin: 98% -0.7%; rotate: var(--swing, 0deg); }
+  .monkey { display: block; width: 100%; height: auto; }
+  @media (max-width: 379px) {
+    .plates { height: 284px; }
+    .plate.b { width: 116px; height: 116px; right: 104px; top: 80px; }
+    .monkey-wrap { width: 138px; right: 159px; top: 139px; }
+  }
   .sticker {
     position: absolute; right: 118px; top: -4px;
     width: 84px; height: 84px; border-radius: 999px;
@@ -134,7 +142,6 @@ const plateB = dishImage('huevos-turcos')!;
     .title { view-transition-name: hero-title; }
     .plates { view-transition-name: hero-plates; }
     .logo { view-transition-name: brand; }
-    .monkey { animation: swing 4.5s var(--ease-out) 2s infinite alternate; }
     /* one nudge on the WhatsApp icon after the opening sequence */
     .ctas .btn-ico { animation: wiggle 0.8s var(--ease-out) 3.2s 1 both; }
     @keyframes wiggle {
@@ -162,16 +169,55 @@ const plateB = dishImage('huevos-turcos')!;
     .hero { padding-top: 22px; }
     .grid { grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 32px; margin-top: 30px; }
     .title { font-size: clamp(4rem, 6.6vw, 7rem); }
-    .plates { height: 520px; margin-top: 0; }
-    .plate.a { width: 380px; height: 380px; right: -40px; top: 40px; }
-    .plate.b { width: 230px; height: 230px; right: 280px; top: 290px; }
-    .monkey-wrap { width: 170px; right: auto; left: 10px; top: 10px; }
+    .plates { height: 600px; margin-top: 0; }
+    .plate.a { width: 380px; height: 380px; right: -40px; top: 30px; }
+    .plate.b { width: 230px; height: 230px; right: 250px; top: 200px; }
+    .monkey-wrap { width: 272px; right: 360px; top: 317px; }
     .sticker { width: 120px; height: 120px; font-size: 1.15rem; right: 290px; top: 120px; }
     .sub { font-size: 1.1rem; }
   }
 </style>
 
 <script>
+  // The monkey hangs from the small plate and swings around it as you scroll:
+  // a damped pendulum around the plate's centre. Scrolling pushes it; it also rides the
+  // plate's slow turn; when you stop, it settles back with a few gentle swings.
+  const swing = document.querySelector<HTMLElement>('[data-monkey]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (swing && !still) {
+    const skipIntro = document.documentElement.classList.contains('skip-intro');
+    const base = () => Math.min(Math.max(window.scrollY / (window.innerHeight * 1.4), 0), 1) * 30;
+    let a = skipIntro ? base() : -58; // swings in from the left on load
+    let v = 0;
+    let lastY = window.scrollY;
+    let raf = 0;
+    const set = () => swing.style.setProperty('--swing', `${a.toFixed(2)}deg`);
+    const step = () => {
+      const target = base();
+      v += -0.05 * (a - target) - 0.075 * v; // spring back toward the plate's turn, with light damping
+      a = Math.max(-70, Math.min(70, a + v));
+      set();
+      raf = Math.abs(a - target) > 0.05 || Math.abs(v) > 0.02 ? requestAnimationFrame(step) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    set();
+    if (!skipIntro) setTimeout(kick, 650);
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        const dy = y - lastY;
+        lastY = y;
+        if (y > window.innerHeight * 1.8) return; // hero is far off screen
+        v += Math.max(-6, Math.min(6, dy * 0.075));
+        kick();
+      },
+      { passive: true },
+    );
+  }
+
   // Switching language should feel like flipping a two-sided menu: remember the switch so
   // the next page skips its opening sequence and lets the headline morph instead.
   document.querySelectorAll<HTMLAnchorElement>('.lang a').forEach((a) =>
