@@ -1,0 +1,87 @@
+---
+import type { Lang } from '../data/types';
+import { ticker } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = ticker.map((w) => w[lang]);
+---
+<div class="ticker reverse" aria-hidden="true" data-ticker>
+  <div class="track">
+    {[0, 1].map(() => (
+      <span class="run">
+        {words.map((w) => <><span class="w">{w}</span><span class="s">★</span></>)}
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker { margin-top: 26px; overflow: hidden; border-block: var(--line) solid var(--ink); touch-action: pan-y; }
+  .track { display: flex; width: max-content; }
+  .run { display: flex; align-items: center; flex: none; padding: 12px 0; }
+  .w {
+    font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100;
+    text-transform: uppercase; letter-spacing: -0.01em;
+    font-size: 1.35rem; line-height: 1; white-space: nowrap; padding-inline: 16px;
+  }
+  .s { display: inline-block; color: var(--coral); font-size: 1.1rem; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @keyframes star-turn { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: tick 38s linear infinite; }
+    .s { animation: star-turn 6s linear infinite; }
+  }
+  @media (min-width: 768px) { .w { font-size: 1.8rem; padding-inline: 22px; } .run { padding: 16px 0; } }
+</style>
+
+<script>
+  // The band reacts to your scroll: it speeds up while you scroll, flips direction when
+  // you scroll back up, eases back to cruising speed, and pauses while touched.
+  const band = document.querySelector<HTMLElement>('[data-ticker]');
+  const track = band?.querySelector<HTMLElement>('.track');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anim = track?.getAnimations?.()[0];
+  if (band && anim && !reduce) {
+    // Start far into the (infinite) loop so playing it backwards can never run out.
+    const loopMs = Number(anim.effect?.getTiming().duration) || 38000;
+    anim.currentTime = loopMs * 1000;
+    let dir = 1;
+    let boost = 0; // extra speed from scrolling, decays to 0
+    let lastY = window.scrollY;
+    let held = false;
+    let visible = true;
+    let raf = 0;
+
+    const loop = () => {
+      boost *= 0.92;
+      const rate = held ? 0 : dir * (1 + Math.min(boost, 7));
+      anim.playbackRate += (rate - anim.playbackRate) * 0.18;
+      raf = Math.abs(anim.playbackRate - dir) > 0.02 || boost > 0.05 || held ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        const dy = y - lastY;
+        lastY = y;
+        if (!visible || dy === 0) return;
+        dir = dy > 0 ? 1 : -1;
+        boost = Math.min(boost + Math.abs(dy) / 40, 7);
+        kick();
+      },
+      { passive: true },
+    );
+    band.addEventListener('pointerdown', () => { held = true; kick(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => band.addEventListener(t, () => { held = false; kick(); }));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) anim.play();
+      else anim.pause();
+    }).observe(band);
+  }
+</script>

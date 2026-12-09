@@ -1,0 +1,154 @@
+---
+import type { Lang } from '../data/types';
+import { drinks } from '../data/menu';
+import { ui } from '../data/site';
+import { tr, money } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tables = [
+  { id: 'calientes', data: drinks.hot },
+  { id: 'frias', data: drinks.cold },
+];
+---
+<section class="meal" id="bebidas-meal" data-meal="bebidas-meal" aria-labelledby="bebidas-title">
+  <header class="meal-head wrap" data-mg>
+    <span class="eyebrow" data-m="type" style="--steps: 10; --dur: 0.5s">{drinks.title[lang]}</span>
+    <h2 id="bebidas-title" class="display meal-title">
+      {drinks.display[lang].split(' ').map((w, i, all) => (
+        <><span class="word" data-m="rise" style={`--d: ${120 + i * 90}ms`}>{w}{i === all.length - 1 && <span class="dot" data-m="drop" style={`--d: ${260 + all.length * 90}ms`}>.</span>}</span>{i < all.length - 1 && ' '}</>
+      ))}
+    </h2>
+    <p class="ask mono" data-m="fade" style="--d: 500ms">{drinks.askPrices[lang]}</p>
+  </header>
+
+  <div class="wrap drinks-grid">
+    {tables.map(({ id, data }) => (
+      <section class="sec box pad" id={id} data-meal="bebidas-meal" aria-labelledby={`${id}-t`}>
+        <div class="table-head" data-mg>
+          <div class="title-wrap">
+            <span class="eyebrow" data-m="type" style="--steps: 16; --dur: 0.6s">{data.label[lang]}</span>
+            <h3 id={`${id}-t`} class="sec-title" data-m="rise" style="--d: 120ms">
+              {data.title[lang]}
+              {id === 'calientes' && (
+                <svg class="steam" viewBox="0 0 60 40" aria-hidden="true">
+                  <path d="M12 38c-6-7 6-11 0-18s6-11 0-18" />
+                  <path d="M30 38c-6-7 6-11 0-18s6-11 0-18" />
+                  <path d="M48 38c-6-7 6-11 0-18s6-11 0-18" />
+                </svg>
+              )}
+            </h3>
+          </div>
+          {data.sizes.length > 1 && <span class="cols mono" aria-hidden="true">{data.sizes.map((s, i) => <span data-m="pop" style={`--d: ${260 + i * 80}ms`}>{s}</span>)}</span>}
+        </div>
+        <ul class="rows">
+          {data.rows.map((r, ri) => (
+            <li data-mg style={`--base: ${(ri % 6) * 40}ms`}>
+              <span class="dname" data-m="fade">
+                {'fav' in r && r.fav && <span class="star" data-m="slap" style="--d: 260ms" title={ui.favorite[lang]}><Icon name="star" size={11} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
+                {r.name[lang]}
+              </span>
+              <span class="leader" data-m="draw" style="--d: 120ms" aria-hidden="true"></span>
+              <span class="cols mono">
+                {data.sizes.length > 1
+                  ? data.sizes.map((s, si) => (r.sizes.includes(s) ? <span data-m="pop" style={`--d: ${240 + si * 70}ms`}>{s}</span> : <span class="na" aria-hidden="true">·</span>))
+                  : <span data-m="pop" style="--d: 240ms">{r.sizes[0]}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {id === 'calientes' && (
+          <p class="note"><strong>{drinks.milks.title[lang]}:</strong> {drinks.milks.text[lang]} <em>{drinks.milks.note[lang]}</em></p>
+        )}
+      </section>
+    ))}
+
+    <div class="extras reverse pad" data-mg data-m="lift">
+      <div class="table-head">
+        <h3 class="extras-title">{drinks.flavors.title[lang]}:</h3>
+        <span class="price">+{money(drinks.flavors.price)}</span>
+      </div>
+      <p class="flavors" data-m="fade" style="--d: 260ms">{drinks.flavors.list.map((f) => tr(f, lang)).join(' · ')}</p>
+    </div>
+
+    <section class="sec box pad" id="batidas" data-meal="bebidas-meal" aria-labelledby="batidas-t">
+      <div class="table-head" data-mg>
+        <div>
+          <span class="eyebrow" data-m="type" style="--steps: 4; --dur: 0.3s">{drinks.shakes.size}</span>
+          <h3 id="batidas-t" class="sec-title" data-m="rise" style="--d: 120ms">{drinks.shakes.title[lang]}</h3>
+        </div>
+      </div>
+      <p class="mini">{drinks.shakes.fruitsTitle[lang]}</p>
+      <p class="list">{drinks.shakes.fruits.map((f) => f[lang]).join(' · ')}</p>
+      <ul class="rows specials">
+        {drinks.shakes.specials.map((s) => (
+          <li><span class="dname">{s.name[lang]}</span>{'desc' in s && s.desc && <span class="sdesc">{s.desc[lang]}</span>}</li>
+        ))}
+      </ul>
+      <p class="note">{drinks.shakes.sweeteners[lang]}</p>
+    </section>
+
+    <section class="sec box-dashed pad" id="jugos" data-meal="bebidas-meal" aria-labelledby="jugos-t">
+      <h3 id="jugos-t" class="sec-title" data-m="rise">{drinks.juices.title[lang]}</h3>
+      <ul class="juices" data-mg>
+        {drinks.juices.list.map((j, i) => <li data-m="fruit" style={`--d: ${120 + i * 90}ms`}>{j[lang]}</li>)}
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+  .title-wrap .sec-title { position: relative; display: inline-block; }
+  /* Cafecito: thin steam wisps rising above the title */
+  .steam { position: absolute; left: calc(100% + 2px); top: -14px; width: 34px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .in .steam { opacity: 1; }
+    .in .steam path { stroke-dasharray: 60; animation: steam 3.4s var(--ease-out) infinite both; }
+    .in .steam path:nth-child(2) { animation-delay: 1.1s; }
+    .in .steam path:nth-child(3) { animation-delay: 2.2s; }
+    @keyframes steam {
+      0% { stroke-dashoffset: 60; opacity: 0; transform: translateY(6px); }
+      35% { opacity: 0.85; }
+      70% { stroke-dashoffset: 0; opacity: 0.5; }
+      100% { stroke-dashoffset: -60; opacity: 0; transform: translateY(-8px); }
+    }
+    /* juices drop in and bounce like fruit landing */
+    :global(.js) [data-m='fruit'] { animation-name: fruit; --dur: 0.75s; }
+    @keyframes fruit {
+      0% { opacity: 0; transform: translateY(-46px) rotate(-8deg); }
+      50% { opacity: 1; transform: translateY(4px) rotate(3deg); }
+      68% { transform: translateY(-9px) rotate(-1deg); }
+      84% { transform: translateY(2px); }
+      100% { opacity: 1; transform: none; }
+    }
+  }
+  .ask { margin-top: 10px; font-size: 0.78rem; color: var(--ink-soft); }
+  .drinks-grid { display: grid; gap: 16px; margin-top: 22px; }
+  .pad { padding: 18px 18px 20px; }
+  .table-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .sec-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.7rem; letter-spacing: -0.02em; margin-top: 2px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 36px); justify-items: end; font-size: 0.72rem; }
+  .table-head .cols { color: var(--ink-soft); }
+  .rows { list-style: none; padding: 0; margin: 0; }
+  .rows li { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .dname { font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
+  .na { color: var(--rule); }
+  .note { margin-top: 12px; font-size: 0.82rem; color: var(--ink-soft); }
+  .note strong { color: var(--ink); }
+  .extras { border-radius: var(--r-box); }
+  .extras-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.5rem; text-transform: uppercase; }
+  .flavors { font-size: 0.92rem; line-height: 1.7; }
+  .mini { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+  .list { margin-top: 4px; font-weight: 700; }
+  .specials { margin-top: 12px; }
+  .specials li { flex-direction: column; gap: 2px; }
+  .sdesc { font-size: 0.84rem; color: var(--ink-soft); }
+  .juices { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .juices li { padding: 7px 14px; border-radius: 999px; background: var(--coral); color: #2a0e04; font-weight: 700; font-size: 0.92rem; }
+
+  @media (min-width: 768px) {
+    .drinks-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    .pad { padding: 24px 26px 26px; }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { site } from '../data/site';
+import { artImages } from '../lib/images';
+import { money } from '../lib/format';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const aw = site.artWine;
+const thumbs = ['art-2', 'art-4', 'art-1'].map((k) => artImages[k]);
+---
+<section class="wrap aw-wrap" data-mg aria-labelledby="aw-title">
+  <div class="aw reverse" data-m="flood">
+    <div class="prints" aria-hidden="true">
+      {thumbs.map((img, i) => (
+        <span class={`print p${i}`} data-m="hang" style={`--d: ${380 + i * 130}ms`}><Image src={img} alt="" width={120} densities={[1, 2]} quality={70} loading="lazy" /></span>
+      ))}
+    </div>
+    <div class="aw-text">
+      <p class="eyebrow kicker" data-m="type" style="--d: 300ms; --steps: 26; --dur: 0.8s"><Icon name="wine" size={14} /> {aw.kicker[lang]}</p>
+      <h2 id="aw-title" class="aw-title" data-m="pen" style="--d: 520ms">{aw.title}</h2>
+      <p class="desc" data-m="fade" style="--d: 760ms">{aw.desc[lang]}</p>
+      <div class="row" data-aw-cta>
+        <span class="aw-price display" data-m="stamp" style="--d: 980ms">{money(aw.price).replace('.00', '')}</span>
+        <a class="btn aw-cta" data-m="fade" style="--d: 1080ms" href={waLink(lang, 'artwine')} target="_blank" rel="noopener">
+          <span>{aw.cta[lang]}</span>
+          <span class="btn-ico"><Icon name="whatsapp" size={18} /></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .aw-wrap { margin-top: 64px; }
+  .aw {
+    position: relative;
+    display: grid;
+    gap: 22px;
+    padding: 26px 20px 22px;
+    border-radius: var(--r-box);
+    overflow: hidden;
+  }
+  .prints { position: relative; height: 128px; }
+  .print { position: absolute; display: block; width: 96px; height: 118px; padding: 5px 5px 14px; background: var(--paper); }
+  .print :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .print::before { content: ''; position: absolute; top: -8px; left: 50%; width: 38px; height: 14px; margin-left: -19px; background: rgba(224, 88, 43, 0.85); rotate: -4deg; }
+  /* the tape strip stretches on after each print lands */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .print::before { scale: 0 1; transform-origin: left center; }
+    :global(.js) .in .print::before { animation: tape 0.35s var(--ease-out) calc(var(--d, 0ms) + 520ms) both; }
+    @keyframes tape { from { scale: 0 1; } to { scale: 1 1; } }
+  }
+  .p0 { left: 0; top: 4px; rotate: -7deg; }
+  .p1 { left: 92px; top: 0; rotate: 4deg; z-index: 1; }
+  .p2 { left: 186px; top: 8px; rotate: -3deg; }
+  @media (max-width: 360px) {
+    .prints { height: 108px; }
+    .print { width: 78px; height: 96px; }
+    .p1 { left: 74px; }
+    .p2 { left: 148px; }
+  }
+
+  .kicker { color: var(--paper); }
+  .aw-title { font-family: var(--font-script); font-weight: 400; font-size: 3.4rem; line-height: 1; margin: 8px 0 6px; color: #ffb08f; }
+  .desc { font-size: 0.95rem; line-height: 1.5; max-width: 46ch; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+  .aw-price { font-size: 3rem; color: var(--paper); text-transform: none; }
+  .aw-cta { background: var(--paper); color: var(--ink); }
+  .aw-cta:hover { background: #fff; }
+
+  @media (min-width: 768px) {
+    .aw-wrap { margin-top: 104px; }
+    .aw { grid-template-columns: 330px 1fr; align-items: center; gap: 40px; padding: 40px 44px; }
+    .prints { height: 170px; }
+    .print { width: 116px; height: 146px; }
+    .p1 { left: 104px; }
+    .p2 { left: 208px; }
+    .aw-title { font-size: 4.4rem; }
+  }
+</style>

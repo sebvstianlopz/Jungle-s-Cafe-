@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/types';
+import { site, ui } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+import OpenBadge from './OpenBadge.astro';
+import monkeyPlate from '../assets/brand/monkey-plate.svg?url';
+import { dishImage } from '../lib/images';
+import logo from '../assets/brand/logo.png';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const a = site.address;
+const cup = dishImage('capuchino')!;
+const openWords = ui.openDaily[lang].replace(/[¡!]/g, '').split(' ');
+// "Abierto todos los días" -> ["Abierto", "todos los", "días"]
+const openLines = [openWords[0], openWords.slice(1, -1).join(' '), openWords[openWords.length - 1]];
+const sloganWords = site.slogan[lang].split(' ');
+---
+<section class="visit" id="visitanos" aria-labelledby="visit-title">
+  <div class="wrap">
+    <span class="eyebrow" data-m="type" style="--steps: 28; --dur: 0.9s">{ui.visitTitle[lang]} · Trujillo Alto</span>
+    <div class="headline" data-mg>
+      <h2 id="visit-title" class="display open" data-m="reg" style="--d: 560ms">
+        <span class="sr-only">{ui.openDaily[lang]}</span>
+        <span aria-hidden="true">
+          <span class="ln" data-m="slam">{lang === 'es' ? '¡' : ''}{openLines[0]}</span>
+          <span class="ln" data-m="slam" style="--d: 140ms">{openLines[1]}</span>
+          <span class="ln" data-m="slam" style="--d: 280ms">{openLines[2]}<span class="dot" data-m="drop" style="--d: 640ms">!</span></span>
+        </span>
+      </h2>
+      <div class="serve" aria-hidden="true">
+        <div class="cutout cup" data-m="roll" style="--d: 420ms; --from-x: 70px; --spin: 80deg">
+          <Image src={cup} alt="" widths={[160, 320]} sizes="(min-width: 900px) 170px, 100px" quality={70} loading="lazy" />
+        </div>
+        <span class="monkey-wrap" data-m="fade" style="--d: 560ms; --dur: 0.4s">
+          <span class="monkey-swing" data-monkey="visit"><img src={monkeyPlate} alt="" width="1034" height="1035" class="monkey" loading="lazy" decoding="async" /></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="board-wrap" data-mg>
+    <div class="board box" data-m="wipe">
+      <div class="col" data-m="fade" style="--d: 360ms">
+        <p class="col-title"><span>{ui.hours[lang]}</span><OpenBadge lang={lang} /></p>
+        <dl class="hours">
+          {site.hours.map((h) => (
+            <div><dt>{h.days[lang]}</dt><dd class="mono">{h.label[lang]}<small>{h.kitchenLabel[lang]}</small></dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="col" data-m="fade" style="--d: 500ms">
+        <p class="col-title"><span>{ui.address[lang]}</span></p>
+        <p class="addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</p>
+        <a class="link" href={a.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} /> {ui.directions[lang]} <Icon name="arrow" size={14} /></a>
+      </div>
+      <div class="col" data-m="fade" style="--d: 640ms">
+        <p class="col-title"><span>{ui.follow[lang]}</span></p>
+        <a class="link" href={waLink(lang, 'general')} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} /> WhatsApp</a>
+        <a class="link" href={site.phoneHref}><Icon name="phone" size={16} /> {site.phone}</a>
+        <a class="link" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener"><Icon name="instagram" size={16} /> @{site.instagram}</a>
+      </div>
+    </div>
+    </div>
+
+    <p class="slogan" style={`--n: ${sloganWords.length}`}>{sloganWords.map((w, i) => <><span class="w" style={`--i: ${i}`}>{w}</span>{' '}</>)}</p>
+
+    <div class="final" data-visit-cta data-m="lift">
+      <a class="btn btn-solid" href={waLink(lang, 'reserve')} target="_blank" rel="noopener">
+        <span>{ui.reserveTable[lang]}</span>
+        <span class="btn-ico"><Icon name="whatsapp" size={20} /></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <Image src={logo} alt={site.name} width={110} densities={[1, 2]} class="flogo" loading="lazy" />
+    <div class="warnings">{site.warnings.map((w) => <p>{w[lang]}</p>)}</div>
+    <p class="copy mono">© {new Date().getFullYear()} {site.name} · {a.street}, {a.city}, Puerto Rico</p>
+  </div>
+</footer>
+
+<style>
+  .visit { margin-top: 88px; padding-top: 34px; border-top: var(--line) solid var(--ink); }
+  .headline { position: relative; margin-top: 12px; }
+  .open { font-size: clamp(3rem, 15vw, 9rem); text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+  .open .ln { display: block; }
+  /* The monkey serves a cappuccino: same grip as in the opening section.
+     --D is the cup's diameter; the monkey is 1.18 × that, its pivot (the cup's centre)
+     sits at (98%, -0.7%) of its box. */
+  .serve {
+    --D: 84px; --W: calc(var(--D) * 1.18);
+    /* phones: the cup sits on the "DÍAS!" line (two headline lines down), clear of "TODOS LOS" */
+    position: absolute; right: -4px; top: calc(clamp(3rem, 15vw, 9rem) * 1.8);
+    width: calc(var(--W) * 0.98 + var(--D) / 2);
+    height: calc(var(--D) / 2 + var(--W) * 1.007);
+    pointer-events: none;
+  }
+  .serve .cup { position: absolute; right: 0; top: 0; width: var(--D); height: var(--D); }
+  .serve .monkey-wrap { position: absolute; left: 0; top: calc(var(--D) / 2 + var(--W) * 0.007); width: var(--W); z-index: 1; }
+  .monkey-swing { display: block; transform-origin: 98% -0.7%; rotate: var(--swing, 0deg); }
+  .monkey { display: block; width: 100%; height: auto; }
+
+  .board { display: grid; margin-top: 118px; }
+  .col { padding: 18px; display: grid; gap: 8px; align-content: start; }
+  .col + .col { border-top: var(--line) solid var(--ink); }
+  .col-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.45rem; text-transform: uppercase; letter-spacing: -0.01em; }
+  .hours { margin: 0; display: grid; gap: 10px; }
+  .hours div { display: flex; justify-content: space-between; gap: 12px; }
+  .hours dt { font-weight: 700; }
+  .hours dd { margin: 0; text-align: right; font-size: 0.84rem; }
+  .hours small { display: block; color: var(--ink-soft); font-size: 0.72rem; }
+  .addr { font-family: var(--font-display); font-weight: 700; font-variation-settings: 'SOFT' 100; font-size: 1.35rem; line-height: 1.25; }
+  .link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 700; text-decoration: none; color: var(--ink); }
+  .link :global(svg:last-child) { transition: translate 0.4s var(--ease-spring); }
+  .link:hover :global(svg:last-child) { translate: 3px -3px; }
+  .link:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  .slogan { margin: 40px auto 0; max-width: 20ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-variation-settings: 'SOFT' 100; font-size: clamp(1.6rem, 7vw, 2.8rem); line-height: 1.15; text-wrap: balance; }
+  .final { display: flex; justify-content: center; margin-top: 26px; }
+  .final .btn { width: 100%; max-width: 420px; }
+
+  /* ---------- Motion (skipped entirely under reduced motion) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    /* the coral WhatsApp circle slowly breathes to invite the tap */
+    .final .btn-ico { animation: breathe 3.6s var(--ease-out) 1.5s infinite; }
+    @keyframes breathe { 0%, 70%, 100% { transform: none; } 82% { transform: scale(1.12); } 92% { transform: scale(0.98); } }
+    /* the slogan lights up word by word as you scroll through it */
+    @supports (animation-timeline: view()) {
+      .slogan { view-timeline: --slogan block; }
+      .slogan .w {
+        --step: calc(36% / var(--n, 12));
+        /* longhands on purpose: the minifier would fold a shorthand and drop the timeline */
+        display: inline-block;
+        animation-name: ink;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --slogan;
+        animation-range: cover calc(18% + var(--i) * var(--step)) cover calc(30% + var(--i) * var(--step));
+      }
+      /* dim words stay readable (≥3:1 for large text); they rise into full ink */
+      @keyframes ink { from { opacity: 0.62; translate: 0 0.18em; } to { opacity: 1; translate: 0 0; } }
+    }
+  }
+
+  .foot { margin-top: 56px; padding: 26px 0 calc(100px + env(safe-area-inset-bottom)); border-top: var(--line) solid var(--ink); }
+  .flogo { width: 104px; height: auto; }
+  .warnings { margin-top: 14px; display: grid; gap: 8px; font-size: 0.74rem; line-height: 1.55; color: var(--ink-soft); max-width: 72ch; }
+  .copy { margin-top: 14px; font-size: 0.68rem; color: var(--ink-soft); }
+  .foot .wrap { display: grid; }
+
+  /* Desktop: use the full width — logo | the two notices side by side, copyright below */
+  @media (min-width: 900px) {
+    .foot { padding: 40px 0 48px; }
+    .foot .wrap {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      column-gap: 56px;
+      row-gap: 28px;
+    }
+    .flogo { width: 128px; }
+    .warnings {
+      margin-top: 0;
+      max-width: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      font-size: 0.78rem;
+    }
+    .warnings p { padding-left: 20px; border-left: var(--line) solid var(--rule); }
+    .copy {
+      grid-column: 1 / -1;
+      margin-top: 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .visit { margin-top: 140px; padding-top: 48px; }
+    .board { grid-template-columns: repeat(3, 1fr); }
+    .col { padding: 26px 28px; }
+    .col + .col { border-top: 0; border-left: var(--line) solid var(--ink); }
+    /* desktop: in the open space right of "DÍAS!", below "TODOS LOS" */
+    .serve { --D: 128px; right: 10%; top: calc(clamp(3rem, 15vw, 9rem) * 1.72); }
+    .board { margin-top: 104px; }
+  }
+</style>

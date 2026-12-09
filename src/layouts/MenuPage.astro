@@ -1,0 +1,473 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { t, type Lang } from '../data/types';
+import { menu, drinks } from '../data/menu';
+import { site, ui } from '../data/site';
+import { money } from '../lib/format';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Signature from '../components/Signature.astro';
+import ArtWineCard from '../components/ArtWineCard.astro';
+import MenuNav from '../components/MenuNav.astro';
+import MenuItem from '../components/MenuItem.astro';
+import Drinks from '../components/Drinks.astro';
+import Visit from '../components/Visit.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+import mural from '../assets/brand/mural.jpg';
+import junglePortrait from '../assets/bg/jungle-portrait.webp?url';
+import jungleLandscape from '../assets/bg/jungle-landscape.webp?url';
+import displayFont from '@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2?url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const title = lang === 'es'
+  ? 'Jungle’s Café · Brunch en Trujillo Alto, Puerto Rico · Menú'
+  : 'Jungle’s Café · Brunch in Trujillo Alto, Puerto Rico · Menu';
+const description = lang === 'es'
+  ? 'Brunch con sabor boricua en Trujillo Alto: desayunos y almuerzos todo el día, café, batidas y jugos naturales. Mira nuestros platos y reserva por WhatsApp.'
+  : 'Brunch with Boricua soul in Trujillo Alto: all-day breakfast and lunch, coffee, smoothies and fresh juices. See our dishes and reserve on WhatsApp.';
+
+const groups = [
+  ...menu.map((m) => ({ id: m.id, title: m.title, sections: m.sections.map((s) => ({ id: s.id, title: s.title })) })),
+  {
+    id: 'bebidas-meal',
+    title: drinks.title,
+    sections: [
+      { id: 'calientes', title: t('Calientes', 'Hot') },
+      { id: 'frias', title: t('Frías', 'Cold') },
+      { id: 'batidas', title: t('Batidas', 'Smoothies') },
+      { id: 'jugos', title: t('Jugos', 'Juices') },
+    ],
+  },
+];
+
+const og = await getImage({ src: mural, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const siteUrl = Astro.site;
+const canonical = siteUrl ? new URL(lang === 'es' ? '/' : '/en/', siteUrl).href : undefined;
+
+const a = site.address;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: site.name,
+  servesCuisine: ['Brunch', 'Breakfast', 'Puerto Rican', 'Café'],
+  telephone: '+1-787-967-9697',
+  acceptsReservations: true,
+  priceRange: '$$',
+  hasMap: a.mapsUrl,
+  sameAs: [`https://instagram.com/${site.instagram}`],
+  address: { '@type': 'PostalAddress', streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.postalCode, addressCountry: 'US' },
+  openingHoursSpecification: site.hours.map((h, i) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: i === 0 ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['Sunday'],
+    opens: h.open,
+    closes: h.close,
+  })),
+  hasMenu: {
+    '@type': 'Menu',
+    inLanguage: lang,
+    hasMenuSection: menu.flatMap((m) =>
+      m.sections.map((s) => ({
+        '@type': 'MenuSection',
+        name: `${m.title[lang]} · ${s.title[lang]}`,
+        hasMenuItem: [
+          ...(s.items ?? []).map((it) => {
+            const price = it.price ?? it.sizes?.[0]?.price ?? it.tiers?.[0]?.price;
+            return {
+              '@type': 'MenuItem',
+              name: it.name[lang],
+              ...(it.desc ? { description: it.desc[lang] } : {}),
+              ...(price !== undefined ? { offers: { '@type': 'Offer', price: price.toFixed(2), priceCurrency: 'USD' } } : {}),
+              ...(it.tags?.includes('veg') ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
+            };
+          }),
+          ...(s.rows ?? []).map((r) => ({
+            '@type': 'MenuItem',
+            name: r.name[lang],
+            ...(r.price !== undefined ? { offers: { '@type': 'Offer', price: r.price.toFixed(2), priceCurrency: 'USD' } } : {}),
+          })),
+        ],
+      })),
+    ),
+  },
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f0e3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {siteUrl && <link rel="alternate" hreflang="es" href={new URL('/', siteUrl).href} />}
+    {siteUrl && <link rel="alternate" hreflang="en" href={new URL('/en/', siteUrl).href} />}
+    {siteUrl && <link rel="alternate" hreflang="x-default" href={new URL('/', siteUrl).href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={siteUrl ? new URL(og.src, siteUrl).href : og.src} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_PR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Every open starts at the top, so the full opening sequence plays each time
+      // (browsers otherwise reopen a page where you left it, with the intro off-screen).
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (!location.hash) window.scrollTo(0, 0);
+      } catch (e) {}
+      // Phones can restore a page from memory without reloading it: reload so it plays again.
+      window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+      try {
+        if (sessionStorage.getItem('jc-skip-intro')) {
+          document.documentElement.classList.add('skip-intro');
+          sessionStorage.removeItem('jc-skip-intro');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="jungle-bg" aria-hidden="true" style={`--jungle-p: url(${junglePortrait}); --jungle-l: url(${jungleLandscape})`}></div>
+    <a class="skip sr-only" href="#menu">{ui.skip[lang]}</a>
+    <Hero lang={lang} />
+    <Ticker lang={lang} />
+    <Signature lang={lang} />
+    <ArtWineCard lang={lang} />
+
+    <div class="menu-intro wrap" id="menu-start">
+      <h2 class="display mi-title">{ui.menuTitle[lang]}<span class="dot">.</span></h2>
+      <p class="mi-sub mono" data-m="type" style={`--steps: ${ui.fullMenuSub[lang].length}; --dur: 0.9s`}>{ui.fullMenuSub[lang]}</p>
+    </div>
+    <div class="menu-zone">
+    <MenuNav lang={lang} groups={groups} />
+
+    <main id="menu">
+      {menu.map((meal) => (
+        <section class="meal" id={meal.id} aria-labelledby={`${meal.id}-title`}>
+          <header class="meal-head wrap" data-mg>
+            <span class="eyebrow" data-m="type" style="--steps: 24; --dur: 0.7s">{meal.title[lang]}{meal.kicker && <> · {meal.kicker[lang]}</>}</span>
+            <h2 id={`${meal.id}-title`} class="display meal-title">
+              {(meal.display ?? meal.title)[lang].split(' ').map((w, i, all) => (
+                <><span class="word" data-m="rise" style={`--d: ${120 + i * 90}ms`}>{w}{i === all.length - 1 && <span class="dot" data-m="drop" style={`--d: ${260 + all.length * 90}ms`}>.</span>}</span>{i < all.length - 1 && ' '}</>
+              ))}
+            </h2>
+          </header>
+
+          {meal.sections.map((sec) => (
+            <section class:list={['sec wrap', { 'is-list': sec.kind === 'list' }]} id={sec.id} data-meal={meal.id} aria-labelledby={`${sec.id}-t`}>
+              <div class="sec-box">
+                <div class="sec-head" data-mg>
+                  <h3 id={`${sec.id}-t`} class="sec-title" data-m="rise">{(sec.display ?? sec.title)[lang]}</h3>
+                  {sec.display && sec.display[lang] !== sec.title[lang] && <span class="eyebrow sec-eyebrow" data-m="fade" style="--d: 220ms">{sec.title[lang]}</span>}
+                </div>
+
+              {sec.kind === 'cards' && (
+                <div class="rows">
+                  {sec.items?.map((item, i) => <MenuItem item={item} lang={lang} index={i} />)}
+                </div>
+              )}
+
+              {sec.kind === 'list' && (
+                <ul class="price-list">
+                  {sec.rows?.map((r, i) => (
+                    <li class="leader-row" data-mg style={`--base: ${(i % 8) * 35}ms`}>
+                      <span class="pl-name" data-m="fade">{r.name[lang]}</span>
+                      <span class="leader" data-m="draw" style="--d: 120ms" aria-hidden="true"></span>
+                      {r.price !== undefined && <span class="price" data-m="type" style="--d: 260ms; --steps: 5">{money(r.price)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              </div>
+            </section>
+          ))}
+        </section>
+      ))}
+
+      <Drinks lang={lang} />
+
+      <p class="legend wrap">
+        <span class="veg-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14Z" /><path d="M5 19 13 11" /></svg></span>
+        {ui.legend[lang]}
+      </p>
+    </main>
+    </div>
+
+    <Visit lang={lang} />
+    <WhatsAppFab lang={lang} />
+
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---------- Jungle watermark ----------
+      // Pure decoration: it fades in after the opening sequence has played (or on the first
+      // scroll, whichever comes first), so it never slows the first screen on slower phones.
+      let jungleShown = false;
+      const showJungle = () => {
+        if (jungleShown) return;
+        jungleShown = true;
+        document.documentElement.classList.add('bg-ready');
+      };
+      const afterLoad = () => setTimeout(showJungle, 2600);
+      if (document.readyState === 'complete') afterLoad();
+      else window.addEventListener('load', afterLoad, { once: true });
+      window.addEventListener('scroll', showJungle, { once: true, passive: true });
+
+      // ---------- Scroll entrances ----------
+      // .reveal blocks and [data-mg] motion groups get .in once, when they enter.
+      // A [data-m] element outside any group triggers itself.
+      const targets = new Set<Element>([
+        ...document.querySelectorAll('.reveal, [data-mg]'),
+        ...[...document.querySelectorAll('[data-m]')].filter((el) => !el.closest('[data-mg]')),
+      ]);
+      if ('IntersectionObserver' in window && !reduce) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        targets.forEach((el) => io.observe(el));
+      } else targets.forEach((el) => el.classList.add('in'));
+
+      // ---------- Photo sheets, with the plate-to-photo morph ----------
+      type VTDoc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      const doc = document as VTDoc;
+      const canMorph = typeof doc.startViewTransition === 'function' && !reduce;
+      let lastOpener: HTMLElement | null = null;
+
+      const ready = (img: HTMLImageElement | null) => {
+        if (!img) return Promise.resolve();
+        img.loading = 'eager';
+        const decoded = img.decode ? img.decode().catch(() => undefined) : Promise.resolve();
+        return Promise.race([decoded, new Promise((r) => setTimeout(r, 450))]);
+      };
+
+      const morph = (from: HTMLElement, to: HTMLElement, change: () => void) => {
+        from.style.setProperty('view-transition-name', 'dish');
+        const t = doc.startViewTransition!(() => {
+          from.style.removeProperty('view-transition-name');
+          to.style.setProperty('view-transition-name', 'dish');
+          change();
+        });
+        t.finished.finally(() => to.style.removeProperty('view-transition-name'));
+      };
+
+      const openSheet = async (opener: HTMLElement, dlg: HTMLDialogElement) => {
+        lastOpener = opener;
+        const photo = dlg.querySelector<HTMLImageElement>('.sheet-img');
+        const push = () => {
+          try {
+            history.pushState({ sheet: dlg.id }, '');
+          } catch {
+            /* history may be unavailable in sandboxed previews */
+          }
+        };
+        if (canMorph && photo) {
+          await ready(photo);
+          dlg.classList.add('vt');
+          morph(opener, photo, () => dlg.showModal());
+        } else {
+          dlg.classList.remove('vt');
+          dlg.showModal();
+        }
+        push();
+      };
+
+      const closeSheet = (dlg: HTMLDialogElement) => {
+        const photo = dlg.querySelector<HTMLImageElement>('.sheet-img');
+        if (canMorph && photo && lastOpener && dlg.classList.contains('vt')) morph(photo, lastOpener, () => dlg.close());
+        else dlg.close();
+      };
+
+      document.addEventListener('click', (ev) => {
+        const target = ev.target as HTMLElement;
+        const opener = target.closest<HTMLElement>('[data-open-sheet]');
+        if (opener) {
+          const dlg = document.getElementById(opener.dataset.openSheet || '') as HTMLDialogElement | null;
+          if (dlg) openSheet(opener, dlg);
+          return;
+        }
+        const closer = target.closest('[data-close-sheet]');
+        if (closer) {
+          const dlg = closer.closest('dialog');
+          if (dlg) closeSheet(dlg);
+          return;
+        }
+        if (target instanceof HTMLDialogElement && target.open) closeSheet(target);
+      });
+      document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) => {
+        d.addEventListener('cancel', (e) => {
+          e.preventDefault();
+          closeSheet(d);
+        });
+        d.addEventListener('close', () => {
+          try {
+            if (history.state?.sheet === d.id) history.back();
+          } catch {
+            /* ignore */
+          }
+        });
+      });
+      window.addEventListener('popstate', () => {
+        document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+      });
+
+      // ---------- "Ver opciones": smooth open and close ----------
+      document.querySelectorAll<HTMLDetailsElement>('details.more').forEach((d) => {
+        const summary = d.querySelector('summary');
+        const body = d.querySelector<HTMLElement>('.more-body');
+        if (!summary || !body || reduce || typeof body.animate !== 'function') return;
+        let busy = false;
+        summary.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (busy) return;
+          busy = true;
+          if (!d.open) {
+            d.open = true;
+            const h = body.offsetHeight;
+            body
+              .animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+              .finished.finally(() => (busy = false));
+          } else {
+            const h = body.offsetHeight;
+            body
+              .animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 320, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' })
+              .finished.finally(() => {
+                d.open = false;
+                busy = false;
+              });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* Jungle watermark: one-ink foliage framing the edges, very faint, fixed behind the menu.
+     Sized to the large viewport so it doesn't rescale when a phone's URL bar collapses. */
+  .jungle-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    /* drawn as jungle-green ink shaped by the leaf image (a mask), not as a picture, so it
+       never competes with the menu's own photos and text for the browser's attention */
+    background-color: var(--ink);
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.4s var(--ease-out);
+  }
+  .bg-ready .jungle-bg {
+    -webkit-mask-image: var(--jungle-p);
+    mask-image: var(--jungle-p);
+    visibility: visible;
+    opacity: 0.085;
+  }
+  @media (min-aspect-ratio: 1/1) {
+    .bg-ready .jungle-bg { -webkit-mask-image: var(--jungle-l); mask-image: var(--jungle-l); }
+  }
+  /* Language switch: cross-page view transition (ES <-> EN) */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+  ::view-transition-group(hero-title), ::view-transition-group(hero-plates), ::view-transition-group(brand) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  .skip-intro .hero [data-m] { animation: none !important; }
+
+  /* Plate-to-photo morph */
+  ::view-transition-group(dish) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  ::view-transition-old(dish), ::view-transition-new(dish) { height: 100%; object-fit: cover; animation-duration: 0.6s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+  .skip:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--paper); border-radius: 999px; z-index: 70; }
+
+  .menu-intro { margin-top: 72px; margin-bottom: 14px; }
+  .mi-title { font-size: clamp(3.6rem, 22vw, 11rem); text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+  .mi-sub { margin-top: 10px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; }
+
+  .meal { padding-top: 34px; }
+  .meal + .meal { padding-top: 64px; }
+  .meal-head { display: grid; gap: 8px; }
+  .meal-title { font-size: clamp(2.4rem, 11vw, 5rem); }
+
+  .sec { padding-top: 22px; }
+  .sec-box { padding: 4px 0 0; }
+  .sec-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding-bottom: 8px; }
+  /* the rule under each section title is ruled in ink */
+  .sec-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--line); background: var(--ink); transform-origin: left center; }
+  .meal-title .word { display: inline-block; }
+  .sec-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.65rem; letter-spacing: -0.02em; text-transform: uppercase; }
+  .sec-eyebrow { color: var(--ink-soft); font-size: 0.66rem; }
+
+  .rows { display: block; }
+  .rows > .mi:last-child { border-bottom: 0; }
+
+  .price-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .price-list li { padding: 9px 0; }
+  .pl-name { font-weight: 600; font-size: 0.94rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js .sec-head::after { scale: 0 1; }
+    .js .sec-head.in::after { animation: m-draw 0.8s var(--ease-ink) 150ms both; }
+
+    /* "EL MENÚ." grows and registers as it scrolls toward the middle of the screen */
+    @supports (animation-timeline: view()) {
+      .mi-title {
+        transform-origin: left bottom;
+        animation-name: menu-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+      @keyframes menu-in {
+        from { scale: 0.84; opacity: 0.7; text-shadow: 0.16em 0.12em 0 rgba(224, 88, 43, 0); }
+        to { scale: 1; opacity: 1; text-shadow: 0.035em 0.035em 0 rgba(224, 88, 43, 0.38); }
+      }
+    }
+  }
+
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 30px; font-size: 0.8rem; color: var(--ink-soft); }
+
+  @media (min-width: 768px) {
+    .menu-intro { margin-top: 120px; }
+    .meal { padding-top: 40px; }
+    .meal + .meal { padding-top: 96px; }
+    .sec { padding-top: 32px; }
+    .menu-intro, .meal .wrap, .legend { max-width: calc(880px + 2 * var(--gutter)); }
+    /* Menu sections sit in rounded outlined boxes on larger screens */
+    .sec-box { position: relative; border: var(--line) solid var(--ink); border-radius: var(--r-box); padding: 22px 28px 10px; }
+    .sec.is-list .price-list { columns: 2; column-gap: 40px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .js .sec-box { border-color: transparent; }
+      .js .sec-box::before {
+        content: ''; position: absolute; inset: calc(-1 * var(--line)); pointer-events: none;
+        border: var(--line) solid var(--ink); border-radius: var(--r-box);
+        clip-path: inset(0 100% 100% 0 round var(--r-box));
+      }
+      .js .sec-box:has(> .sec-head.in)::before { animation: m-wipe 1.1s var(--ease-ink) both; }
+    }
+    .sec.is-list .price-list li { break-inside: avoid; }
+  }
+</style>

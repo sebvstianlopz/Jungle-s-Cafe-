@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import type { Item, Lang } from '../data/types';
+import { ui, signature } from '../data/site';
+import { dishImage } from '../lib/images';
+import { displayPrice, hasOptions } from '../lib/menu';
+import { money } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props { item: Item; lang: Lang; index?: number }
+const { item, lang, index = 0 } = Astro.props;
+const img = dishImage(item.image);
+const veg = item.tags?.includes('veg');
+const fav = item.tags?.includes('fav');
+const price = displayPrice(item);
+const steps = item.steps ?? [];
+const after = item.stepsAfter ?? [];
+const opts = hasOptions(item);
+const desc = item.desc ?? signature.find((s) => s.id === item.id)?.teaser;
+---
+<article class="mi" id={`item-${item.id}`} data-mg style={`--base: ${Math.min(index, 6) * 45}ms`}>
+  <div class="leader-row head">
+    <h4 class="name" data-m="fade">
+      {fav && <span class="star" title={ui.favorite[lang]}><Icon name="star" size={11} /><span class="sr-only">{ui.favorite[lang]}</span></span>}
+      {item.name[lang]}
+      {veg && <span class="veg-dot" title={ui.veg[lang]}><Icon name="leaf" size={11} /><span class="sr-only">{ui.veg[lang]}</span></span>}
+    </h4>
+    <span class="leader" data-m="draw" style="--d: 160ms" aria-hidden="true"></span>
+    {price && <span class="price" data-m="type" style={`--d: 300ms; --steps: ${price.from ? 12 : 6}`}>{price.from && <small>{ui.from[lang]} </small>}{money(price.price)}</span>}
+  </div>
+
+  <div class:list={['body', { 'has-thumb': !!img }]}>
+    <div class="text">
+      {desc && <p class="desc" data-m="fade" style="--d: 120ms">{desc[lang]}</p>}
+
+      {opts && (
+        <details class="more" data-m="fade" style="--d: 200ms">
+          <summary><span>{ui.options[lang]}</span><Icon name="chevron" size={14} class="chev" /></summary>
+          <div class="more-body">
+            {item.sizes && (
+              <ul class="plain">
+                {item.sizes.map((s) => (
+                  <li class="leader-row"><span>{s.label}</span><span class="leader" aria-hidden="true"></span>{s.price !== undefined && <span class="price">{money(s.price)}</span>}</li>
+                ))}
+              </ul>
+            )}
+            {item.chips && (
+              <ul class="chips">
+                {item.chips.map((c) => <li>{c.label[lang]}{c.veg && <span class="veg-dot"><Icon name="leaf" size={11} /><span class="sr-only">{ui.veg[lang]}</span></span>}</li>)}
+              </ul>
+            )}
+            {steps.length > 0 && <ol class="steps">{steps.map((s, i) => <li style={`--i: ${i}`}>{s[lang]}</li>)}</ol>}
+            {item.tiers && (
+              <div class="tiers">
+                {item.tiersTitle && (
+                  <p class="tiers-title">
+                    {(steps.length > 0 || after.length > 0) && <span class="num">{steps.length + 1}</span>}
+                    {item.tiersTitle[lang]}
+                  </p>
+                )}
+                <ul class="plain">
+                  {item.tiers.map((tier, i) => (
+                    <li style={`--i: ${i + steps.length}`}>
+                      <div class="leader-row">
+                        <span>
+                          {tier.label[lang]}
+                          {tier.veg && <> <span class="veg-dot"><Icon name="leaf" size={11} /><span class="sr-only">{ui.veg[lang]}</span></span></>}
+                        </span>
+                        <span class="leader" aria-hidden="true"></span>
+                        <span class="price">{money(tier.price)}</span>
+                      </div>
+                      {tier.note && <small class="tier-note">{tier.note[lang]}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {after.length > 0 && (
+              <ol class="steps" start={steps.length + (item.tiers ? 2 : 1)} style={`--start: ${steps.length + (item.tiers ? 1 : 0)}`}>
+                {after.map((s, i) => <li style={`--i: ${i + steps.length + (item.tiers?.length ?? 0) + 1}`}>{s[lang]}</li>)}
+              </ol>
+            )}
+            {item.notes && <ul class="notes">{item.notes.map((n) => <li>{n[lang]}</li>)}</ul>}
+            {item.addons && (
+              <div class="extras reverse">
+                <p class="extras-title">{ui.extras[lang]}:</p>
+                <ul class="plain">
+                  {item.addons.map((a) => (
+                    <li class="leader-row">
+                      <span class="addon-text">{a.text[lang]}</span>
+                      {a.price !== undefined && <span class="price">+{money(a.price)}{a.each && <span class="each"> {ui.each[lang]}</span>}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+    </div>
+    {img && (
+      <button class="cutout thumb" type="button" data-m="roll" style="--d: 140ms; --from-x: 40px; --spin: 90deg" data-open-sheet={`sheet-${item.id}`} aria-label={`${ui.viewPhoto[lang]}: ${item.name[lang]}`}>
+        <Image src={img} alt="" widths={[120, 200]} sizes="72px" quality={65} loading="lazy" decoding="async" />
+      </button>
+    )}
+  </div>
+</article>
+
+<style>
+  .mi { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .head { align-items: baseline; }
+  .name {
+    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'SOFT' 100;
+    font-size: 1.14rem; line-height: 1.2; letter-spacing: -0.01em;
+    max-width: 78%;
+  }
+  .name .star { margin-right: 4px; }
+  .name .veg-dot { margin-left: 4px; }
+  .price { font-size: 1rem; }
+  .price small { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+  .body { display: grid; gap: 14px; }
+  .body.has-thumb { grid-template-columns: 1fr 72px; }
+  .thumb { width: 72px; height: 72px; margin: 8px 4px 0 0; padding: 0; border: 0; cursor: zoom-in; rotate: 4deg; }
+  .text { min-width: 0; }
+  .desc { margin-top: 6px; font-size: 0.9rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+
+  .more { margin-top: 10px; }
+  .more summary {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 0 14px;
+    border: var(--line) solid var(--ink); border-radius: 999px;
+    cursor: pointer; list-style: none;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink);
+    transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary:hover, .more[open] summary { background: var(--ink); color: var(--paper); }
+  .more :global(.chev) { transition: transform 0.4s var(--ease-spring); }
+  .more[open] :global(.chev) { transform: rotate(180deg); }
+  .more[open] .more-body { animation: open 0.4s var(--ease-out); }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .more-body { padding-top: 14px; display: grid; gap: 14px; font-size: 0.88rem; overflow: hidden; }
+
+  /* Inside "Ver opciones": steps and tiers cascade in, EXTRAS slides out of its pocket */
+  @media (prefers-reduced-motion: no-preference) {
+    .more[open] .more-body { animation: none; }
+    .more[open] .steps li, .more[open] .tiers li { animation: m-fade 0.45s var(--ease-out) calc(80ms + var(--i, 0) * 45ms) both; }
+    .more[open] .tiers .leader { animation: m-draw 0.5s var(--ease-ink) calc(160ms + var(--i, 0) * 45ms) both; transform-origin: left center; }
+    .more[open] .extras { animation: pocket 0.6s var(--ease-roll) 260ms both; }
+    .more[open] .chips li, .more[open] .more-body > .plain > li { animation: m-fade 0.4s var(--ease-out) 120ms both; }
+    @keyframes pocket { from { opacity: 0; transform: translateY(48px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+  }
+
+  .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: var(--line) solid var(--ink); border-radius: 999px; font-weight: 600; }
+
+  .steps { list-style: none; counter-reset: step var(--start, 0); padding: 0; margin: 0; display: grid; gap: 8px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 22px 1fr; gap: 10px; line-height: 1.5; }
+  .steps li::before, .num {
+    content: counter(step); width: 22px; height: 22px; display: grid; place-items: center;
+    border-radius: 999px; border: var(--line) solid var(--ink);
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; margin-top: 1px;
+  }
+  .tiers-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  .tiers-title .num { letter-spacing: 0; flex: none; }
+  .tier-note { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.45; }
+  .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .notes li { font-size: 0.82rem; font-style: italic; color: var(--ink-soft); }
+  .notes li::before { content: '— '; }
+
+  .extras { border-radius: var(--r-md); padding: 14px 16px; }
+  .extras-title { font-family: var(--font-display); font-weight: 900; font-variation-settings: 'SOFT' 100; font-size: 1.2rem; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .extras li { align-items: flex-start; gap: 14px; justify-content: space-between; font-size: 0.84rem; line-height: 1.45; }
+  .each { font-size: 0.7rem; opacity: 0.85; }
+
+  @media (min-width: 768px) {
+    .name { font-size: 1.24rem; }
+    .body.has-thumb { grid-template-columns: 1fr 84px; }
+    .thumb { width: 84px; height: 84px; }
+  }
+</style>
