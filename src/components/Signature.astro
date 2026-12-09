@@ -39,6 +39,9 @@ cards.push({
   fav: true,
   veg: false,
 });
+// The gallery is the customers' favorites: only starred dishes. Every photographed dish
+// still gets its photo sheet, because the menu's thumbnails open them too.
+const favorites = cards.filter((c) => c.fav);
 ---
 <section class="sig" id="platos" aria-labelledby="sig-title">
   <div class="wrap">
@@ -48,7 +51,7 @@ cards.push({
     </header>
 
     <ul class="grid">
-      {cards.map((c, i) => (
+      {favorites.map((c, i) => (
         <li class="card" id={`dish-${c.id}`} data-mg style={`--base: ${(i % 2) * 120}ms`}>
           <button class="cutout photo" type="button" data-m="roll" style={i % 2 ? '--from-x: 90px; --spin: 60deg' : '--from-x: -90px; --spin: -60deg'} data-open-sheet={`sheet-${c.id}`} aria-label={`${ui.viewPhoto[lang]}: ${c.name}`}>
             <Image src={c.img} alt={c.alt} widths={[240, 360, 520]} sizes="(min-width: 1100px) 240px, (min-width: 768px) 28vw, 42vw" quality={70} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
@@ -84,7 +87,9 @@ cards.push({
   .sig-title { font-size: clamp(2.7rem, 13vw, 6rem); }
   .sig-sub { font-size: 0.98rem; font-weight: 500; max-width: 42ch; }
 
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 18px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 18px; }
+  /* flex + centred rows, so an odd last card sits in the middle instead of hanging left */
+  .grid > li { flex: 0 0 calc((100% - 18px) / 2); min-width: 0; }
   .card { position: relative; display: flex; flex-direction: column; }
   .photo { display: block; width: calc(100% - 10px); margin: 5px; aspect-ratio: 1; padding: 0; border: 0; cursor: zoom-in; }
   .photo { transition: translate 0.5s var(--ease-spring), outline-offset 0.5s var(--ease-spring); }
@@ -118,9 +123,10 @@ cards.push({
 
   @media (min-width: 768px) {
     .sig { padding-top: 88px; }
-    .grid { grid-template-columns: repeat(3, 1fr); gap: 56px 40px; }
+    .grid { gap: 56px 40px; }
+    .grid > li { flex-basis: calc((100% - 80px) / 3); }
     .name { font-size: 1.3rem; }
     .teaser { font-size: 0.9rem; }
   }
-  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1100px) { .grid > li { flex-basis: calc((100% - 160px) / 5); } }
 </style>

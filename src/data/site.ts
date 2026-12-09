@@ -58,7 +58,8 @@ export const site = {
   },
 };
 
-/** Photographed dishes shown in the "Nuestros platos" gallery, in showcase order. */
+/** Photographed dishes, in showcase order. The starred ones (tag 'fav') make up the
+ *  "Favoritos de los clientes" gallery; all of them get a photo sheet. */
 export const signature: { id: string; teaser: L }[] = [
   { id: 'rey-de-jungles', teaser: t('Churrasco a la plancha, papas rústicas, huevos fritos, chimichurri y aguacate.', 'Griddled skirt steak, rustic potatoes, fried eggs, chimichurri and avocado.') },
   { id: 'gorilla-brunch', teaser: t('Pancakes, waffles o tostadas francesas con huevos, tu proteína y todas nuestras frutas.', 'Pancakes, waffles or French toast with eggs, your protein and all our fruits.') },
@@ -90,8 +91,8 @@ export const ui: Record<string, L> = {
   menu: t('Menú', 'Menu'),
   fullMenu: t('El menú completo', 'The full menu'),
   fullMenuSub: t('Todo se sirve todo el día.', 'Everything is served all day.'),
-  ourDishes: t('Nuestros platos', 'Our dishes'),
-  ourDishesSub: t('Hechos al momento, con ingredientes frescos y mucho sabor.', 'Made to order, with fresh ingredients and lots of flavor.'),
+  ourDishes: t('Favoritos de los clientes', 'Customer favorites'),
+  ourDishesSub: t('Los platos que nuestros clientes piden una y otra vez. Hechos al momento, con mucho sabor.', 'The dishes our guests order again and again. Made to order, with lots of flavor.'),
   swipe: t('Desliza para ver más', 'Swipe to see more'),
   reserve: t('Reservar por WhatsApp', 'Reserve on WhatsApp'),
   reserveTable: t('Reserva tu mesa', 'Reserve your table'),
